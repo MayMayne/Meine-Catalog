@@ -155,7 +155,7 @@ async function fetchQQLyricByMid(songmid) {
     const trans = decodeEntities((d && d.trans) || "").trim();
     if (!hasRealLyricLines(rawLrc)) return { rawLrc: "", translation: "" };
     if (rawLrc && trans && trans.indexOf("[0") >= 0) {
-      return { rawLrc: rawLrc + "\n" + trans, translation: trans };
+      return { rawLrc: rawLrc, translation: trans };
     }
     return { rawLrc: rawLrc, translation: "" };
   } catch (e) {
