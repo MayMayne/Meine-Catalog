@@ -1,0 +1,24 @@
+{
+  "id": "voice-nomadland-vi",
+  "displayName": "Mưa",
+  "language": "vi",
+  "gender": "female",
+  "version": "v8-studio-24k-1pass",
+  "sampleRate": 24000,
+  "refText": "Sức mạnh thực sự của một con người không thể hiện khi thuận lợi, mà ở cách họ đứng dậy sau vấp ngã.",
+  "refAudioFile": "ref.wav",
+  "previewAudioFile": "preview.wav",
+  "vieneuVoiceFile": "vieneu_voice.json",
+  "standaloneModel": false,
+  "architecture": "vieneu-tts-v3-nano-1pass-zerodsp-24k",
+  "xvectorSimilarity": 0.839,
+  "evalF0Hz": 223.7,
+  "recommendedEngines": [
+    "vieneu-tts-v3-nano",
+    "meine-clone-tts"
+  ],
+  "notes": "v8.6 1-pass ZERO-DSP (24 kHz, VieNeu-TTS v3 Nano, 16 steps, cfg 2.5) cho giọng Mưa — trong trẻo, êm mượt, không nhiễu/rè (Kaldi 0.839, flat 0.00037).",
+  "sourceMaster": "1pass-zerodsp:mua_v7_079",
+  "recommendedCfg": 2.5,
+  "recommendedSteps": 16
+}

@@ -1,0 +1,68 @@
+name: Publish Standalone TTS Voice Models
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Staging branch containing exported ONNX voice models"
+        required: false
+        default: "tts-models-staging"
+        type: string
+      tag:
+        description: "Release tag for standalone voice assets"
+        required: false
+        default: "meine-tts-voices-v7"
+        type: string
+      title:
+        description: "Release title"
+        required: false
+        default: "Meine Neural TTS Voices v7 Podcast Studio — Nắng, Mưa & ducisreal"
+        type: string
+      notes:
+        description: "Release notes"
+        required: false
+        default: "Studio v7 Vietnamese neural TTS voices (22.05 kHz Offline) trained on clean modern Vietnamese Piper1-GPL base with 48 kHz VieNeu-TTS v3 Turbo podcast curation: Nắng, Mưa, and ducisreal."
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish-voices:
+    name: Publish Standalone ONNX Voice Models
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 1
+
+      - name: Verify ONNX assets
+        run: |
+          set -euo pipefail
+          ls -lh meine_*.onnx meine_*.onnx.json
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          shopt -s nullglob
+          ASSETS=(meine_*.onnx meine_*.onnx.json)
+          if [ "${#ASSETS[@]}" -lt 4 ]; then
+            echo "ERROR: expected at least 4 ONNX/JSON voice assets, found ${#ASSETS[@]}"
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber --repo "${{ github.repository }}"
+            gh release edit "$TAG" --title "${{ inputs.title }}" --notes "${{ inputs.notes }}" --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --repo "${{ github.repository }}" \
+              --target main \
+              --title "${{ inputs.title }}" \
+              --notes "${{ inputs.notes }}"
+          fi

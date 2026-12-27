@@ -1,0 +1,75 @@
+{
+  "schema": "meine.repo.v1",
+  "category": "tv",
+  "name": "Meine Truyền Hình & IPTV (Live 24/7)",
+  "description": "Kho kênh truyền hình trực tiếp IPTV (VTV, HTV, THVL, quốc tế), TV360 Live và trực tiếp bóng đá / thể thao HD.",
+  "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
+  "verifiedAt": "2026-12-14",
+  "plugins": [
+    {
+      "key": "meine_iptv_m3u",
+      "id": "meine_iptv_m3u",
+      "name": "IPTV Việt Nam & Live Events (149 Kênh + EPG)",
+      "version": "1.0.1",
+      "author": "Meine TV Team",
+      "type": "iptvM3U",
+      "kind": "iptvM3U",
+      "m3uUrl": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/iptv.m3u",
+      "url": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/iptv.m3u",
+      "epgUrl": "https://lichphatsong.io.vn/epg.xml",
+      "description": "149 kênh truyền hình VTV, HTV, VTVCab, SCTV, TVB Việt Nam, LIVE EVENTS thể thao & EPG lịch phát sóng chuẩn (đã lọc 100% link sống)."
+    },
+    {
+      "key": "tvlive",
+      "id": "tvlive",
+      "name": "IPTV Truyền Hình",
+      "version": "1.0.4",
+      "type": "TV",
+      "file": "tvlive_plugin.js",
+      "baseUrl": "https://freem3u.xyz",
+      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/tvlive.png",
+      "author": "Alokillgtv",
+      "description": "Danh sách kênh truyền hình trực tiếp IPTV trong nước & quốc tế.",
+      "isNSFW": false
+    },
+    {
+      "key": "tv360",
+      "id": "tv360",
+      "name": "TV360 Live",
+      "version": "1.1.1",
+      "type": "TV",
+      "file": "tv360_plugin.js",
+      "baseUrl": "https://tv360.vn",
+      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/tv/img/vaxtv_1.jpg?v=7",
+      "author": "Alokillgtv",
+      "description": "Kênh truyền hình trực tiếp & giải trí Việt Nam từ TV360.",
+      "isNSFW": false
+    },
+    {
+      "key": "vaxlive",
+      "id": "vaxlive",
+      "name": "Gà Vàng Live (Thể Thao)",
+      "version": "1.16.1",
+      "type": "TV",
+      "file": "vaxlive_plugin.js",
+      "baseUrl": "https://gavangtv.page",
+      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vaxlive.png",
+      "author": "alokillgtv",
+      "description": "Trực tiếp bóng đá, thể thao & sự kiện trực tuyến chất lượng HD.",
+      "isNSFW": false
+    },
+    {
+      "key": "vaxtv",
+      "id": "vaxtv",
+      "name": "Meine TV Tổng Hợp",
+      "version": "2.6.0",
+      "type": "TV",
+      "file": "vaxtv_plugin.js",
+      "baseUrl": "",
+      "iconUrl": "https://vaxplugin.alokillgtv02.workers.dev/img/icon2/vaxtv.png",
+      "author": "Alokillgtv",
+      "description": "Phim tổng hợp đa thể loại Vietsub & Thuyết minh ổn định.",
+      "isNSFW": false
+    }
+  ]
+}

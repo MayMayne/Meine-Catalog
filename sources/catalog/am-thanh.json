@@ -1,0 +1,387 @@
+{
+  "id": "meine.catalog.audio",
+  "name": "Meine · Audio (Truyện Audio · Podcast · ASMR)",
+  "version": "5.48.1",
+  "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/am-thanh.json",
+  "passwordProtected": false,
+  "design": {
+    "eyebrow": "MEINE CATALOG · AUDIO & TRUYEN NOI",
+    "tagline": "17 nguồn Truyện Audio, Truyện Ma, Podcast & ASMR (đã tách riêng khỏi Âm Nhạc)",
+    "iconSymbol": "waveform.circle.fill",
+    "accentHex": "#7C3AED",
+    "fontStyle": "cleanSans",
+    "cardStyle": "glass",
+    "defaultLayout": "trackList",
+    "layoutPreset": "chartRanking"
+  },
+  "upstreams": [
+    {
+      "id": "vbook-e8c93a5265",
+      "kind": "vbookJS",
+      "name": "Kenh Truyen Ma",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/kenhtruyenma.zip",
+        "sourceURL": "https://kenhtruyenma.com",
+        "baseURL": "https://kenhtruyenma.com",
+        "pluginType": "audio",
+        "pluginName": "Kenh Truyen Ma",
+        "locale": "vi",
+        "defaultKind": "music",
+        "nsfw": false,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe truyện ma, truyện audio, sách nói online miễn phí."
+      }
+    },
+    {
+      "id": "vbook-3e42a633bb",
+      "kind": "vbookJS",
+      "name": "Zing Audio",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/audio/zingaudio/plugin.zip",
+        "sourceURL": "https://zingaudio.org",
+        "baseURL": "https://zingaudio.org",
+        "pluginType": "audio",
+        "pluginName": "Zing Audio",
+        "locale": "vi",
+        "defaultKind": "music",
+        "nsfw": false,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe truyện audio chọn lọc từ Zing Audio"
+      }
+    },
+    {
+      "id": "vbook-93c343a162",
+      "kind": "vbookJS",
+      "name": "Machu Team",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/audio/machuteam/plugin.zip",
+        "sourceURL": "https://machuteam.vn",
+        "baseURL": "https://machuteam.vn",
+        "pluginType": "audio",
+        "pluginName": "Machu Team",
+        "locale": "vi",
+        "defaultKind": "music",
+        "nsfw": false,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe audio từ machuteam"
+      }
+    },
+    {
+      "id": "vbook-168d18ce0f",
+      "kind": "vbookJS",
+      "name": "ASMR One",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/asmrone/plugin.zip",
+        "sourceURL": "https://asmr-200.com",
+        "baseURL": "https://asmr-200.com",
+        "pluginType": "audio",
+        "pluginName": "ASMR One",
+        "locale": "ja",
+        "defaultKind": "music",
+        "nsfw": false,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe ASMR / drama CD từ asmr.one (kèm phụ đề lrc/vtt khi có)"
+      }
+    },
+    {
+      "id": "vbook-05bbc96c00",
+      "kind": "vbookJS",
+      "name": "ASMR Moon (1)",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/ustaezav/vbook-ext@master/asmrmoon/plugin.zip",
+        "sourceURL": "https://asmrmoon.com",
+        "baseURL": "https://asmrmoon.com",
+        "pluginType": "audio",
+        "pluginName": "ASMR Moon (1)",
+        "locale": "zh",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe/xem ASMR online từ asmrmoon.com (中/日韩/English). Tự nhận audio hay video cho từng album, không cần đăng nhập."
+      }
+    },
+    {
+      "id": "vbook-1dfb13effc",
+      "kind": "vbookJS",
+      "name": "ASMR+18",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/asmr18/plugin.zip",
+        "sourceURL": "https://asmr18.fans",
+        "baseURL": "https://asmr18.fans",
+        "pluginType": "audio",
+        "pluginName": "ASMR+18",
+        "locale": "ja",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe ASMR / drama CD tiếng Nhật (DLsite) từ asmr18.fans"
+      }
+    },
+    {
+      "id": "vbook-4035572747",
+      "kind": "vbookJS",
+      "name": "ASMRchive",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/asmrchive/plugin.zip",
+        "sourceURL": "https://asmrchive.moe",
+        "baseURL": "https://asmrchive.moe",
+        "pluginType": "audio",
+        "pluginName": "ASMRchive",
+        "locale": "en",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Kho lưu trữ ASMR của VTuber (YouTube, Twitch, rplay) từ asmrchive.moe"
+      }
+    },
+    {
+      "id": "vbook-90c9933ad2",
+      "kind": "vbookJS",
+      "name": "ASMR基佬中心",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/asmrgay/plugin.zip",
+        "sourceURL": "https://www.asmrgay.com",
+        "baseURL": "https://www.asmrgay.com",
+        "pluginType": "audio",
+        "pluginName": "ASMR基佬中心",
+        "locale": "zh",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Kho audio ASMR / 中文音声 / 同人音声 trên asmrgay.com (OpenList)"
+      }
+    },
+    {
+      "id": "vbook-6bacfbeecd",
+      "kind": "vbookJS",
+      "name": "Frostedsakura Stash",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/frostedsakura/plugin.zip",
+        "sourceURL": "https://stash.frostedsakura.my.id",
+        "baseURL": "https://stash.frostedsakura.my.id",
+        "pluginType": "audio",
+        "pluginName": "Frostedsakura Stash",
+        "locale": "en",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Kho ASMR / stream VTuber trên stash.frostedsakura.my.id (OpenList)"
+      }
+    },
+    {
+      "id": "vbook-e1df98c1a8",
+      "kind": "vbookJS",
+      "name": "Hentai ASMR (1)",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/hentaiasmr/plugin.zip",
+        "sourceURL": "https://hentaiasmr.moe",
+        "baseURL": "https://hentaiasmr.moe",
+        "pluginType": "audio",
+        "pluginName": "Hentai ASMR (1)",
+        "locale": "ja",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe ASMR / drama CD 18+ tiếng Nhật (kèm EN, 中文) từ hentaiasmr.moe"
+      }
+    },
+    {
+      "id": "vbook-e5797edda4",
+      "kind": "vbookJS",
+      "name": "Japanese ASMR",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/mizhm/vbook-extensions@main/japaneseasmr/plugin.zip",
+        "sourceURL": "https://japaneseasmr.com",
+        "baseURL": "https://japaneseasmr.com",
+        "pluginType": "audio",
+        "pluginName": "Japanese ASMR",
+        "locale": "ja",
+        "defaultKind": "music",
+        "nsfw": true,
+        "defaultAudioMode": "spokenWord",
+        "description": "Nghe ASMR / drama CD tiếng Nhật từ japaneseasmr.com"
+      }
+    },
+    {
+      "id": "hp.hentaiasmr",
+      "kind": "hentaiPark",
+      "name": "Hentai ASMR (2)",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "hentaiasmr",
+        "name": "Hentai ASMR",
+        "type": "voice",
+        "category": "asmr",
+        "file": "hentaiasmr.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/hentaiasmr.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "中文配音与汉化同人音声，支持多轨字幕",
+        "version": "0.0.5",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://hentaiasmr.moe",
+        "locale": "zh"
+      }
+    },
+    {
+      "id": "hp.asmrhoney",
+      "kind": "hentaiPark",
+      "name": "ASMRHoney",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "asmrhoney",
+        "name": "ASMRHoney",
+        "type": "voice",
+        "category": "asmr",
+        "file": "asmrhoney.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrhoney.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "中文与多语 ASMR 音视频，支持创作者和标签筛选",
+        "version": "0.0.5",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://asmrhoney.com",
+        "locale": "zh"
+      }
+    },
+    {
+      "id": "hp.literotica_audio",
+      "kind": "hentaiPark",
+      "name": "Literotica Audio",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "literotica_audio",
+        "name": "Literotica Audio",
+        "type": "voice",
+        "category": "asmr",
+        "file": "literotica_audio.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/literotica_audio.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "英语原创音声与有声故事，支持排行和搜索",
+        "version": "0.0.4",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://www.literotica.com",
+        "locale": "en"
+      }
+    },
+    {
+      "id": "hp.jasmr",
+      "kind": "hentaiPark",
+      "name": "JASMR",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "jasmr",
+        "name": "JASMR",
+        "type": "voice",
+        "category": "asmr",
+        "file": "jasmr.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/jasmr.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "日语同人音声与视频，外挂字幕暂不可用",
+        "version": "0.0.4",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://www.jasmr.net",
+        "locale": "ja"
+      }
+    },
+    {
+      "id": "hp.asmrgay",
+      "kind": "hentaiPark",
+      "name": "ASMR Gay",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "asmrgay",
+        "name": "ASMR Gay",
+        "type": "voice",
+        "category": "asmr",
+        "file": "asmrgay.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrgay.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "中文及汉化音声归档，支持多层目录与搜索",
+        "version": "0.0.4",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://www.asmrgay.com",
+        "locale": "zh"
+      }
+    },
+    {
+      "id": "hp.asmrmoon",
+      "kind": "hentaiPark",
+      "name": "ASMR Moon (2)",
+      "category": "Truyện Audio & ASMR",
+      "isNSFW": true,
+      "enabled": true,
+      "config": {
+        "key": "asmrmoon",
+        "name": "ASMR Moon",
+        "type": "voice",
+        "category": "asmr",
+        "file": "asmrmoon.js",
+        "scriptURL": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrmoon.js",
+        "repoRawBase": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources",
+        "description": "中文、日韩与英语音声归档，支持多层目录与搜索",
+        "version": "0.0.4",
+        "nsfw": true,
+        "defaultKind": "music",
+        "defaultAudioMode": "spokenWord",
+        "homepage": "https://asmrmoon.com",
+        "locale": "multi"
+      }
+    }
+  ],
+  "mirrors": [
+    "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/catalog/am-thanh.json"
+  ],
+  "catalog": []
+}
