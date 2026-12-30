@@ -9,7 +9,7 @@ function getManifest() {
       "id": "hhpanda",
       "name": "HHPanda [ANIME]",
       "description": "Anime siêu hay.",
-      "version": "2.4",
+      "version": "2.5",
       "info": "",
       "baseUrl": BASEURL,
       "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hhpanda.png",
@@ -22,7 +22,7 @@ function getManifest() {
 
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
         if (res && res.isSuccessful) {
             var resobj = JSON.parse(res.body);
             if (resobj[iddomain]) {
@@ -606,7 +606,8 @@ function parseDetailResponse(html, pageUrl, datasend) {
         }
         var currentid = $doc.find("#main-contents").attr("data-id") || $doc.find("[data-id]").attr("data-id");
         var typecurrent = $doc.find("#halim-ajax-list-server").find("span:first").attr("data-type") || "pro";
-        var framelink = `https://hhpanda.st/player/player.php?action=dox_ajax_player&post_id=${currentid}&chapter_st=${currenttap}&type=${typecurrent}&sv=${currentserver}`;
+        var hhpBase = (typeof BASEURL === "string" && BASEURL ? BASEURL.replace(/\/+$/, "") : "https://hhpanda.st");
+        var framelink = hhpBase + `/player/player.php?action=dox_ajax_player&post_id=${currentid}&chapter_st=${currenttap}&type=${typecurrent}&sv=${currentserver}`;
         var $dataSv = {};
         $dataSv.movieid = currentid;
         $dataSv.serverhientai = currentserver;
@@ -658,14 +659,15 @@ function parseDetailResponse(html, pageUrl, datasend) {
                     }
                 }
                 var firstSfUrl = "";
+                var firstPlayerUrl = "";
+                var hhpOrigin = hhpBase + "/";
                 for (var ti = 0; ti < candidateTypes.length; ti++) {
                     var curType = candidateTypes[ti];
-                    var testPlayerUrl = "https://hhpanda.st/player/player.php?action=dox_ajax_player&post_id=" + currentid + "&chapter_st=" + currenttap + "&type=" + curType + "&sv=" + currentserver;
+                    var testPlayerUrl = hhpBase + "/player/player.php?action=dox_ajax_player&post_id=" + currentid + "&chapter_st=" + currenttap + "&type=" + curType + "&sv=" + currentserver;
                     var resPlayer = httpRequest(testPlayerUrl, {
                         method: "GET",
                         headers: {
-                            "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
-                            "Referer": pageUrl
+                            "Referer": pageUrl || hhpOrigin
                         }
                     });
                     if (resPlayer && resPlayer.isSuccessful && resPlayer.body) {
@@ -682,60 +684,66 @@ function parseDetailResponse(html, pageUrl, datasend) {
                                 isEmbed: false,
                                 mimeType: direct.indexOf(".m3u8") !== -1 ? "application/x-mpegURL" : "video/mp4",
                                 headers: {
-                                    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36",
-                                    "Referer": "https://hhpanda.st/"
+                                    "Referer": hhpOrigin,
+                                    "Origin": hhpBase
                                 },
                                 subtitles: []
                             });
                         }
 
-                        // 2. Tim link embed streamfree.vip / iframe embed
-                        var sfm = pbody.match(/(https?:\/\/(?:www\.)?streamfree\.vip\/embed\/(?:v|vt)\/[A-Za-z0-9_-]{4,})/i);
-                        if (!sfm) sfm = pbody.match(/<iframe[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-                        if (sfm && sfm[1]) {
-                            var sfurl = sfm[1];
-                            if (/streamfree\.vip\/embed\/(?:v|vt)\/?$/i.test(sfurl)) continue;
-                            if (!firstSfUrl) firstSfUrl = sfurl;
-                            log("parseDetailResponse[streamfree-embed]: " + sfurl);
-
-                            if (typeof AppCrypto === 'undefined' || (!AppCrypto.resolveStreamfree && !AppCrypto.buildStreamfreeSession)) {
-                                return JSON.stringify({
-                                    url: sfurl,
-                                    isEmbed: true,
-                                    headers: {
-                                        "Referer": "https://hhpanda.st/"
-                                    },
-                                    subtitles: []
-                                });
+                        // 2. Tim link embed streamfree.vip / iframe embed -> giai ma truc tiep tren iPhone (AppCrypto.resolveStreamfree) truoc!
+                        var sfm = pbody.match(/(https?:\/\/(?:www\.)?(?:streamfree|streamfreevip|strmfree)\.[a-z0-9.-]+\/embed\/(v|vt)\/([A-Za-z0-9_-]{4,}))/i);
+                        if (sfm && sfm[1] && sfm[2] && sfm[3]) {
+                            if (typeof AppCrypto !== "undefined" && typeof AppCrypto.resolveStreamfree === "function") {
+                                try {
+                                    var localSfRaw = AppCrypto.resolveStreamfree(sfm[1], pageUrl || hhpOrigin);
+                                    if (localSfRaw) {
+                                        var localSf = JSON.parse(localSfRaw);
+                                        if (localSf && localSf.m3u8Url) {
+                                            return JSON.stringify({
+                                                url: localSf.m3u8Url,
+                                                isEmbed: false,
+                                                mimeType: "application/x-mpegURL",
+                                                headers: localSf.headers || {},
+                                                subtitles: []
+                                            });
+                                        }
+                                    }
+                                } catch (sfLocalErr) {}
                             }
-
-                            // Giai ma truc tiep qua AppCrypto Native (nhanh va chuan xac nhat)
-                            var sfJson = "";
-                            if (AppCrypto.resolveStreamfree) {
-                                sfJson = AppCrypto.resolveStreamfree(sfurl, pageUrl);
+                            var sfKind = sfm[2].toLowerCase();
+                            var sfId = sfm[3];
+                            var nativeHlsUrl = "__MEINE_BASE__/sf/m/" + sfKind + "/" + sfId + "/master.m3u8";
+                            log("parseDetailResponse[cloud-streamfree-hls]: " + nativeHlsUrl);
+                            return JSON.stringify({
+                                url: nativeHlsUrl,
+                                isEmbed: false,
+                                mimeType: "application/x-mpegURL",
+                                headers: {
+                                    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+                                },
+                                subtitles: []
+                            });
+                        }
+                        var ifr = pbody.match(/<iframe[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+                        if (ifr && ifr[1]) {
+                            var sfurl = ifr[1];
+                            if (/streamfree\.vip\/embed\/(?:v|vt)\/?$/i.test(sfurl) || sfurl.indexOf("not-found") !== -1) continue;
+                            if (!firstSfUrl) {
+                                firstSfUrl = sfurl;
+                                firstPlayerUrl = testPlayerUrl;
                             }
-                            if (sfJson) {
-                                var session = JSON.parse(sfJson);
-                                if (session && session.m3u8Url) {
-                                    log("parseDetailResponse[exoplayer-m3u8]: " + session.m3u8Url);
-                                    return JSON.stringify({
-                                        url: session.m3u8Url,
-                                        isEmbed: false,
-                                        mimeType: "application/x-mpegURL",
-                                        headers: session.headers,
-                                        subtitles: []
-                                    });
-                                }
-                            }
+                            log("parseDetailResponse[iframe-embed]: " + sfurl);
                         }
                     }
                 }
-                if (firstSfUrl) {
+                if (firstPlayerUrl || firstSfUrl) {
                     return JSON.stringify({
-                        url: firstSfUrl,
+                        url: firstPlayerUrl || firstSfUrl,
                         isEmbed: true,
                         headers: {
-                            "Referer": "https://hhpanda.st/"
+                            "Referer": hhpOrigin,
+                            "Origin": hhpOrigin.replace(/\/$/, "")
                         },
                         subtitles: []
                     });
@@ -1267,7 +1275,7 @@ function buildMenu(menuStr, type) {
 
 
 
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

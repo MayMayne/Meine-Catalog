@@ -220,7 +220,7 @@
         "file": "hhpanda_plugin.js",
         "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/hhpanda_plugin.js",
         "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "2.4",
+        "version": "2.5",
         "nsfw": false,
         "defaultKind": "cinema",
         "isAnime": true,
@@ -567,7 +567,8 @@
         "nsfw": false,
         "category": "anime",
         "isAnime": true,
-        "description": "Xem hoạt hình 3D Trung Quốc Vietsub/Thuyết minh 4K trên hhpanda.st"
+        "description": "Xem hoạt hình 3D Trung Quốc Vietsub/Thuyết minh 4K trên hhpanda.st",
+        "version": "3.0"
       }
     },
     {

@@ -39,19 +39,7 @@ function getManifest() {
   }
 }
 
-if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", {method: "POST"});
-  if (res && res.isSuccessful) {
-    var resobj = JSON.parse(res.body);
-    BASEURL = resobj[iddomain].new;   
-  } else {
-    BASEURL = "https://phimhayok5.site"
-    BASEURL = "https://vkey.vn/" + iddomain;
-  }
-} else {
-  BASEURL = "https://phimhayok5.site"
-  BASEURL = "https://vkey.vn/" + iddomain;
-}
+BASEURL = "https://vkey.vn/" + iddomain;
 
 BASELINK = BASEURL;
 console.log("BASEURL " + BASEURL);
@@ -726,7 +714,7 @@ function iframe64(url){
       } 
       return menulist; 
   }
-  function _$(param) {
+  var _$ = typeof _$ === "function" ? _$ : function(param) {
       // -------------------------------------------------------------
       // 1. HELPER PARSER & UTILS
       // -------------------------------------------------------------

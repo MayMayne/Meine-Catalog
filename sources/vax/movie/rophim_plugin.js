@@ -1,5 +1,5 @@
-var iddomain = "rophim"
-var BASEURL = "https://www.roteam.net";
+var iddomain = "rophim";
+var BASEURL = "https://rophim.red";
 var BASEAPI = "https://rophim.alokillgtv.workers.dev";
 var BASELINK = BASEAPI;
 var NEWDOMAIN = true;
@@ -44,12 +44,12 @@ function getManifest() {
 
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
         if (res && res.isSuccessful) {
-            var resobj = JSON.parse(res.body);
-            if (resobj[iddomain]) {
+            try {
+                var resobj = JSON.parse(res.body);
                 if (resobj && resobj[iddomain] && resobj[iddomain].new && String(resobj[iddomain].new).indexOf("http") === 0) BASEURL = resobj[iddomain].new;
-            }
+            } catch (e) {}
         } 
     } 
 } 
@@ -534,7 +534,7 @@ function parseMovieDetail(html, url, datasend) {
   function parseDetailResponse(html, url) {
      console.log("parseDetailResponse dang xu ly: " + url);
     try {
-      var refOrigin = (BASEURL && BASEURL.indexOf("http") === 0) ? BASEURL.replace(/\/+$/, "") : "https://www.roteam.net";
+      var refOrigin = (BASEURL && BASEURL.indexOf("http") === 0) ? BASEURL.replace(/\/+$/, "") : "https://rophim.red";
       return JSON.stringify({
         url: url,
         isEmbed: true,
@@ -1010,7 +1010,7 @@ function iframe64(url){
       } 
       return menulist; 
   }
-  function _$(param) {
+  var _$ = typeof _$ === "function" ? _$ : function(param) {
       // -------------------------------------------------------------
       // 1. HELPER PARSER & UTILS
       // -------------------------------------------------------------

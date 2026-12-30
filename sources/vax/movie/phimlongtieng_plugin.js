@@ -1,5 +1,5 @@
-var iddomain = "1phim"
-BASEURL = "https://www.baprang1.com";
+var iddomain = "1phim";
+BASEURL = "https://baprang5.com";
 var BASELINK = BASEURL;
 var popup_html = "";
 // https://raw.githubusercontent.com/alokillgtv03/vaxplugins/main/img/phimchill.ico
@@ -53,20 +53,22 @@ function getManifest() {
 
 
 if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
   if (res && res.isSuccessful) {
-    var resobj = JSON.parse(res.body);
-    var candDomain = (resobj && resobj[iddomain] && resobj[iddomain].new) ? String(resobj[iddomain].new) : "";
-    if (candDomain.indexOf("http") === 0 && candDomain.indexOf("baprangtv.com") === -1) {
-      BASEURL = candDomain;
-    } else {
-      BASEURL = "https://www.baprang1.com";
-    }
+    try {
+      var resobj = JSON.parse(res.body);
+      var candDomain = (resobj && resobj[iddomain] && resobj[iddomain].new) ? String(resobj[iddomain].new) : "";
+      if (candDomain.indexOf("http") === 0 && candDomain.indexOf("baprangtv.com") === -1) {
+        BASEURL = candDomain;
+      } else {
+        BASEURL = "https://baprang5.com";
+      }
+    } catch (e) {}
   } else {
-    BASEURL = "https://www.baprang1.com";
+    BASEURL = "https://baprang5.com";
   }
 } else {
-  BASEURL = "https://www.baprang1.com";
+  BASEURL = "https://baprang5.com";
 }
 
 BASELINK = BASEURL;
@@ -942,7 +944,7 @@ function iframe64(url){
 // ==== HIDEMENU ====
 
 /* Bundled Vax MiniJQ (:content / :first / :last / .closest) for Meine v5.28 */
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

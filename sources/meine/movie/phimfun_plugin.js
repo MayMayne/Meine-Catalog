@@ -989,7 +989,7 @@ function buildMenu(menuStr, type) {
   return menulist;
 }
 
-function _$(htmlOrBlock) {
+var _$ = typeof _$ === "function" ? _$ : function(htmlOrBlock) {
   if (htmlOrBlock && typeof htmlOrBlock === "object" && htmlOrBlock.elements) {
     return htmlOrBlock;
   }

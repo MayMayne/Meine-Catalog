@@ -1,7 +1,6 @@
 // https://bilutv.asia
-//BASEURL = "https://motchillts.mx";
-var iddomain = "motchill"
-BASEURL = "https://motchillts.mx";
+var iddomain = "motchill";
+BASEURL = "https://motchillr.nl";
 var popup_html = "";
 function getManifest() {
     return JSON.stringify({
@@ -22,15 +21,17 @@ function getManifest() {
 
 
 if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
   if (res && res.isSuccessful) {
-    var resobj = JSON.parse(res.body);
-    if (resobj && resobj[iddomain] && resobj[iddomain].new && String(resobj[iddomain].new).indexOf("http") === 0) BASEURL = resobj[iddomain].new;   
+    try {
+      var resobj = JSON.parse(res.body);
+      if (resobj && resobj[iddomain] && resobj[iddomain].new && String(resobj[iddomain].new).indexOf("http") === 0) BASEURL = resobj[iddomain].new;
+    } catch (e) {}
   } else {
-    BASEURL = "https://motchillts.mx";
+    BASEURL = "https://motchillr.nl";
   }
 } else {
-  BASEURL = "https://motchillts.mx";
+  BASEURL = "https://motchillr.nl";
 }
 
 BASELINK = BASEURL;
@@ -853,7 +854,7 @@ function getLISTmenu() {
 function buildMenu(listurl){let menulist=[];if (!listurl)return menulist;let lines=listurl.split('\n');for (let i=0;i < lines.length;i++){let line=lines[i].trim();if (!line||line.indexOf('@@')===-1)continue;let parts=line.split('@@');let link=parts[0]?parts[0].trim():"";let name=parts[1]?parts[1].trim():"";let check=parts[2]?parts[2].trim():undefined;if (!link||!name)continue;let item={};if (check==="false"){item={"slug":link,"title":name,"type":"Horizontal"};}else if (check==="true"){item={"slug":link,"title":name,"type":"Grid"};}else{item={"slug":link,"name":name};}menulist.push(item);}return menulist;}
 
 /* Bundled Vax MiniJQ (:content / :first / :last / .closest) for Meine v5.28 */
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

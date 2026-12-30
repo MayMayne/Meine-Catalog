@@ -1,7 +1,7 @@
 {
   "metadata": {
     "author": "Meine · vBook Tổng Hợp",
-    "description": "Kho tổng hợp vBook đã phân loại chuẩn (235 nguồn)"
+    "description": "Kho tổng hợp vBook đã phân loại chuẩn (234 nguồn)"
   },
   "data": [
     {
@@ -19,7 +19,7 @@
       "name": "HHPanda",
       "author": "ivanzzz",
       "path": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/hhpanda_v2.zip",
-      "version": 2,
+      "version": 3,
       "source": "https://hhpanda.st",
       "icon": "https://cdn.jsdelivr.net/gh/Ivan1hai/ext@main/video/hhpanda.st_ok/icon.png",
       "description": "Xem hoạt hình 3D Trung Quốc Vietsub/Thuyết minh 4K trên hhpanda.st (Native Fast HLS)",
@@ -2140,17 +2140,6 @@
       "source": "https://www.haiboluo.com",
       "icon": "https://cdn.jsdelivr.net/gh/yae-miko-313/ext-vbook@main/extensions/chinese_novel/shubenshu/icon.png",
       "description": "Đọc truyện chữ Trung Quốc trên 书本书 (shubenshu.com)",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
-      "name": "FanqieNovel (番茄小说)",
-      "author": "Ivan1hai",
-      "path": "https://cdn.jsdelivr.net/gh/Ivan1hai/ext@main/chinese_novel/fanqienovel_ok/plugin.zip",
-      "version": 1,
-      "source": "https://fanqienovel.com/",
-      "icon": "",
-      "description": "Nguồn FanqieNovel (番茄小说) (https://fanqienovel.com/)",
       "type": "chinese_novel",
       "locale": "zh_CN"
     },

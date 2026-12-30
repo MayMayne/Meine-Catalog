@@ -225,7 +225,7 @@
       iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/freereels.png",
       isEnabled: true,
       isAdult: false,
-      type: "MOVIE",
+      type: "SHORT",
       playerType: "exoplayer",
       subtitleCat: false,
       adblock: true,

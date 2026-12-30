@@ -837,7 +837,7 @@
       "isNSFW": false,
       "enabled": true,
       "config": {
-        "pluginZipURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/vbook/sstruyen.zip",
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/sstruyen.zip",
         "sourceURL": "https://sstruyen.top",
         "baseURL": "https://sstruyen.top",
         "pluginType": "novel",
@@ -1863,7 +1863,7 @@
       "isNSFW": false,
       "enabled": true,
       "config": {
-        "pluginZipURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/vbook/qbtr.zip",
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/qbtr.zip",
         "sourceURL": "https://www.qbtr.cc",
         "baseURL": "https://www.qbtr.cc",
         "pluginType": "chinese_novel",
@@ -2331,25 +2331,6 @@
       }
     },
     {
-      "id": "vbook-84be639deb",
-      "kind": "vbookJS",
-      "name": "FanqieNovel (番茄小说)",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/Ivan1hai/ext@main/chinese_novel/fanqienovel_ok/plugin.zip",
-        "sourceURL": "https://fanqienovel.com/",
-        "baseURL": "https://fanqienovel.com/",
-        "pluginType": "chinese_novel",
-        "pluginName": "FanqieNovel (番茄小说)",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Nguồn FanqieNovel (番茄小说) (https://fanqienovel.com/)"
-      }
-    },
-    {
       "id": "vbook-9ab7a826c5",
       "kind": "vbookJS",
       "name": "TruyenDich.AI (.store)",
@@ -2357,7 +2338,7 @@
       "isNSFW": false,
       "enabled": true,
       "config": {
-        "pluginZipURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/vbook/truyendich_store.zip",
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/truyendich_store.zip",
         "sourceURL": "https://truyendich.store",
         "baseURL": "https://truyendich.store",
         "pluginType": "novel",
@@ -3136,7 +3117,7 @@
       "isNSFW": true,
       "enabled": true,
       "config": {
-        "pluginZipURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/vbook/book18.zip",
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/book18.zip",
         "sourceURL": "https://www.book18.org",
         "baseURL": "https://www.book18.org",
         "pluginType": "novel",
@@ -3155,7 +3136,7 @@
       "isNSFW": true,
       "enabled": true,
       "config": {
-        "pluginZipURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/vbook/po18sm.zip",
+        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/po18sm.zip",
         "sourceURL": "https://www.po18sm.com",
         "baseURL": "https://www.po18sm.com",
         "pluginType": "novel",

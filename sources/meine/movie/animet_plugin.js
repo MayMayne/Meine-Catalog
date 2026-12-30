@@ -48,7 +48,7 @@ function getHomeSections() {
 
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
         if (res && res.isSuccessful) {
             var resobj = JSON.parse(res.body);
             if (resobj[iddomain]) {
@@ -370,9 +370,6 @@ function getLISTmenu() {
       ]`;
     }
   }
-
-function getPrimaryCategories() { return JSON.stringify([]); }
-function getFilterConfig() { return JSON.stringify({ category: [] }); }
 
 // =============================================================================
 // URL BUILDERS

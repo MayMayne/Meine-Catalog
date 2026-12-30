@@ -1,5 +1,5 @@
-var iddomain = "phimchill"
-BASEURL = "https://phimchillp.im";
+var iddomain = "phimchillhd";
+BASEURL = "https://phimchillc.im";
 var popup_html = "";
 function getManifest() {
     return JSON.stringify({
@@ -17,12 +17,13 @@ function getManifest() {
 }
 
 if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
   if (res && res.isSuccessful) {
     try {
       var resobj = JSON.parse(res.body);
-      if (resobj && resobj[iddomain + "hd"] && resobj[iddomain + "hd"].new && String(resobj[iddomain + "hd"].new).indexOf("http") === 0) {
-        BASEURL = resobj[iddomain + "hd"].new;
+      var domEntry = resobj && (resobj[iddomain] || resobj[iddomain + "hd"]);
+      if (domEntry && domEntry.new && String(domEntry.new).indexOf("http") === 0) {
+        BASEURL = domEntry.new;
       }
     } catch (e) {}
   }
@@ -725,7 +726,7 @@ if (document.readyState === 'loading') {
 
 function buildMenu(listurl){let menulist=[];if (!listurl)return menulist;let lines=listurl.split('\n');for (let i=0;i < lines.length;i++){let line=lines[i].trim();if (!line||line.indexOf('@@')===-1)continue;let parts=line.split('@@');let link=parts[0]?parts[0].trim():"";let name=parts[1]?parts[1].trim():"";let check=parts[2]?parts[2].trim():undefined;if (!link||!name)continue;let item={};if (check==="false"){item={"slug":link,"title":name,"type":"Horizontal"};}else if (check==="true"){item={"slug":link,"title":name,"type":"Grid"};}else{item={"slug":link,"name":name};}menulist.push(item);}return menulist;}
 
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

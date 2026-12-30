@@ -1,7 +1,7 @@
 {
   "metadata": {
     "author": "Meine · vBook Tiểu Thuyết",
-    "description": "Kho vBook Tiểu Thuyết & Truyện Chữ (146 nguồn)"
+    "description": "Kho vBook Tiểu Thuyết & Truyện Chữ (145 nguồn)"
   },
   "data": [
     {
@@ -1145,17 +1145,6 @@
       "source": "https://www.haiboluo.com",
       "icon": "https://cdn.jsdelivr.net/gh/yae-miko-313/ext-vbook@main/extensions/chinese_novel/shubenshu/icon.png",
       "description": "Đọc truyện chữ Trung Quốc trên 书本书 (shubenshu.com)",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
-      "name": "FanqieNovel (番茄小说)",
-      "author": "Ivan1hai",
-      "path": "https://cdn.jsdelivr.net/gh/Ivan1hai/ext@main/chinese_novel/fanqienovel_ok/plugin.zip",
-      "version": 1,
-      "source": "https://fanqienovel.com/",
-      "icon": "",
-      "description": "Nguồn FanqieNovel (番茄小说) (https://fanqienovel.com/)",
       "type": "chinese_novel",
       "locale": "zh_CN"
     },

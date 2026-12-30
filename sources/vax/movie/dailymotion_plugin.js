@@ -602,7 +602,7 @@ function iframe64(url){
 // ==== HIDEMENU ====
 
 /* Bundled Vax MiniJQ (:content / :first / :last / .closest) for Meine v5.28 */
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

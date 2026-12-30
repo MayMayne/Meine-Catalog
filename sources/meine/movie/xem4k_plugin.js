@@ -42,25 +42,6 @@ function getManifest() {
   }
 }
 
-if (NEWDOMAIN) {
-    if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
-        console.log(res.body)
-        if (res && res.isSuccessful) {
-            var resobj = JSON.parse(res.body);
-            if (resobj[iddomain]) {
-                if (resobj && resobj[iddomain] && resobj[iddomain].new && String(resobj[iddomain].new).indexOf("http") === 0) BASEURL = resobj[iddomain].new;
-            } else {
-                BASEURL = "https://xemplay.cc";
-            }
-        } else {
-            BASEURL = "https://xemplay.cc";
-        }
-    } else {
-        BASEURL = "https://xemplay.cc";
-    }
-} 
-
 BASELINK = BASEURL;
 console.log("BASEURL " + BASEURL);
 // ===== HÀM MENU LIST BEGIN ======
@@ -770,7 +751,7 @@ function getFlink(link){
 // ==== HIDEMENU ====
 
 /* Bundled Vax MiniJQ (:content / :first / :last / .closest) for Meine v5.28 */
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

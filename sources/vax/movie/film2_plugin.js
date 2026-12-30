@@ -4,18 +4,6 @@
  */
 var BASEURL = "https://phimnhua.online";
 var iddomain = "phimnhua";
-var NEWDOMAIN = true;
-if (NEWDOMAIN && typeof httpRequest === "function") {
-    try {
-        var _vaxDomainRes = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", { method: "POST" });
-        if (_vaxDomainRes && _vaxDomainRes.isSuccessful) {
-            var _vaxDomainObj = JSON.parse(_vaxDomainRes.body);
-            if (_vaxDomainObj && _vaxDomainObj[iddomain] && _vaxDomainObj[iddomain].new) {
-                BASEURL = _vaxDomainObj[iddomain].new;
-            }
-        }
-    } catch (e) {}
-}
 var API = BASEURL + "/wp-json/wp/v2";
 var UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
 

@@ -735,7 +735,7 @@ function buildMenu(menuStr, type) {
     return menulist; 
 }
 
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

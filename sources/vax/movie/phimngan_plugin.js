@@ -1,5 +1,6 @@
 if (typeof getparam !== "function") { var getparam = function(u, k) { try { var q = String(u || "").split("?")[1] || ""; q = q.split("#")[0]; var ps = q.split("&"); for (var i = 0; i < ps.length; i++) { var eq = ps[i].indexOf("="); var kk = eq >= 0 ? decodeURIComponent(ps[i].slice(0, eq)) : decodeURIComponent(ps[i]); if (kk === k) return eq >= 0 ? decodeURIComponent(ps[i].slice(eq + 1).replace(/\+/g, " ")) : ""; } } catch (e) {} return ""; }; }
 if (typeof getParam !== "function") { var getParam = getparam; }
+if (typeof log !== "function") { var log = function(msg) { if (typeof nativeLog !== "undefined") nativeLog("[phimngan] " + msg); else if (typeof console !== "undefined" && console.log) console.log("[phimngan] " + msg); }; }
 var BASEURL = "https://phimngan.net";
 // ===== CẤU HÌNH & METADATA =====
 
@@ -100,7 +101,7 @@ function getUrlList(slug, filtersJson) {
 }
 
 function getUrlSearch(keyword, filtersJson) {
-    var paramSearch = "search?q=";
+    var paramSearch = "/search?q=";
     var paramPage = "&page=";
     try {
         var page = 1;
@@ -419,10 +420,10 @@ function parseDetailResponse(html, url) {
                 }
             })
             console.log(JSON.stringify(res.url));
-            stream = res.url;
-            if (stream.indexOf("gamomephim.com") > -1) {
-                referer = "https://gamomephim.com/";
-                origin = "https://gamomephim.com"
+            stream = (res && (res.url || res.finalUrl)) || stream || "";
+            if (stream && (stream.indexOf("gamomephim.org") > -1 || stream.indexOf("gamomephim.com") > -1 || stream.indexOf("media-cdn.bid") > -1)) {
+                referer = "https://gamomephim.org/";
+                origin = "https://gamomephim.org";
             }
             console.log("stream:\n" + stream);
         } else if (idvd) {

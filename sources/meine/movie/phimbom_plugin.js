@@ -40,7 +40,7 @@ function getManifest() {
 
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
         if (res && res.isSuccessful) {
             var resobj = JSON.parse(res.body);
             if (resobj[iddomain]) {
@@ -1081,7 +1081,7 @@ function bridgeLog(msg, check) {
 // ==== HIDEMENU ====
 
 /* Bundled Vax MiniJQ (:content / :first / :last / .closest) for Meine v5.28 */
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
     // -------------------------------------------------------------
     // 1. HELPER PARSER & UTILS
     // -------------------------------------------------------------

@@ -8,31 +8,7 @@ var NEXT_ACTION_FETCH_CHAPTERS = "40ef4624cb9c66d373b03c1ea3ce2bc8c6c8f99068";
 var PROXY_HOST_1 = "https://tester.alokillgtv04.workers.dev/api/proxy";
 var PROXY_HOST_2 = "https://tester.alokillgtv.workers.dev/api/proxy";
 
-/* ⭐ Tự cập nhật domain từ domain.json (giống yanhh3d/phimsexai).
-   iddomain = "apptruyenchu" → đọc key "apptruyenchu" (hoặc "apptruyenchuhd").
-   Không có / lỗi → giữ BASEURL mặc định (apptruyenchu.app). */
 var iddomain = "apptruyenchu";
-(function(){
-  if (typeof httpRequest === "function") {
-    try {
-      var _res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
-      if (_res && _res.isSuccessful) {
-        var _resobj = JSON.parse(_res.body);
-        var _d = (_resobj && _resobj[iddomain]) || (_resobj && _resobj[iddomain + "hd"]);
-        if (_d && _d.new) BASEURL = String(_d.new).replace(/\/+$/, "");
-      }
-    } catch (e) {}
-  } else if (typeof fetch === "function") {
-    try {
-      fetch("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", { method: "POST" })
-        .then(function (r) { return r.json(); })
-        .then(function (resobj) {
-          var _d = (resobj && resobj[iddomain]) || (resobj && resobj[iddomain + "hd"]);
-          if (_d && _d.new) BASEURL = String(_d.new).replace(/\/+$/, "");
-        }).catch(function () {});
-    } catch (e) {}
-  }
-})();
 
 /* Lưu trữ chapters toàn cục để parseChapterPageResponse dùng lại */
 /* ⭐ Kích thước mỗi tab (số chương/tab) */

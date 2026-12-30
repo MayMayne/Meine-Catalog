@@ -13,12 +13,12 @@ var idxoilac2 = "xoilac2";
 var idpitsport = "pitsport";
 var GAVANG_BASE = "https://gavangtv.page";
 var GAVANG_FALLBACK_BASE = "https://gavangtv.page";
-var PHALANG_BASE = "https://phalang1.tv";
-var CHUOICHIEN_BASE = "https://chuoichientv.me";
+var PHALANG_BASE = "https://phalang4.tv";
+var CHUOICHIEN_BASE = "https://live16.chuoichientv.me";
 var CHUOICHIEN_PLAYER_BASE = "https://fhd-01.cctvsignal.xyz";
-var COLATV_BASE = "https://colatv55.live";
+var COLATV_BASE = "https://colatv999.live";
 var COLATV_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/colatv.jpg";
-var S8TV_BASE = "https://tlcoin.io";
+var S8TV_BASE = "https://phrasefinder.io";
 var S8TV_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/s8tv.jpg";
 var SAOKETV_BASE = "https://saoketvs.live";
 var SAOKETV_LIVE_BASE = "https://live.saoketv.bid";
@@ -29,13 +29,13 @@ var GIOVANG_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/g
 var KHOGA_BASE = "https://khoga1.live";
 var KHOGA_API = KHOGA_BASE + "/api";
 var KHOGA_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/khogatv.jpg";
-var SUTBONG_BASE = "https://sutbongtve.cc";
+var SUTBONG_BASE = "https://sutbongtv.love";
 var SUTBONG_ROOMS_API = "https://biz.vnres.co/api/live/livingRoom";
 var SUTBONG_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/sutbongtv.jpg";
 var VUASANCO_BASE = "https://www.livinginterior.in";
 var VUASANCO_API = VUASANCO_BASE + "/api/proxy";
 var VUASANCO_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/vuasanco.jpg";
-var XOILAC_BASE = "https://xoilactzzd.com";
+var XOILAC_BASE = "https://xoilac-live.space";
 var XOILAC_API = XOILAC_BASE + "/wp-json/ba/v1";
 var XOILAC_LOGO = "https://vaxplugins.alokillgtv05.workers.dev/tv/vaxlive/img/xoilactv.jpg";
 var XOILAC2_BASE = "https://xoilac86.org";
@@ -64,7 +64,7 @@ var STREAMFREE_SPORTS = {
 var NEWDOMAIN = true;
 if (NEWDOMAIN && typeof httpRequest === "function") {
     try {
-        var _dr = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+        var _dr = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
         if (_dr && _dr.isSuccessful) {
             var _dj = JSON.parse(_dr.body);
             if (_dj[idgavang1] && _dj[idgavang1].new) {
@@ -93,8 +93,11 @@ if (NEWDOMAIN && typeof httpRequest === "function") {
                 GIOVANG_LOGO =  GIOVANG_LOGO
             }
             if (_dj[idkhoga1] && _dj[idkhoga1].new) {
-                KHOGA_BASE = String(_dj[idkhoga1].new).replace(/\/+$/, "");
-                KHOGA_API = KHOGA_BASE + "/api";
+                var _kgNew = String(_dj[idkhoga1].new).replace(/\/+$/, "");
+                if (_kgNew.indexOf("localhost") < 0 && _kgNew.indexOf("127.0.0.1") < 0) {
+                    KHOGA_BASE = _kgNew;
+                    KHOGA_API = KHOGA_BASE + "/api";
+                }
                 KHOGA_LOGO = KHOGA_LOGO
             }
             if (_dj[idsutbongtv] && _dj[idsutbongtv].new) {

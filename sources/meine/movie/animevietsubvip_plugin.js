@@ -1,4 +1,3 @@
-//BASEURL = "https://animevietsub.work"
 BASEURL = "https://animevietsub.sale";
 var iddomain = "animevietsub";
 
@@ -42,7 +41,7 @@ function getHydraxConfig() {
 
 
 if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
+  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json", { method: "GET", timeout: 2500, headers: { "User-Agent": "VaxPlayer", "Accept": "application/json" } });
   if (res && res.isSuccessful) {
     try {
       var resobj = JSON.parse(res.body);
@@ -662,7 +661,7 @@ function parseCategoriesResponse(htmlContent) {
 
 function parseCountriesResponse(htmlContent) { return "[]"; }
 function parseYearsResponse(htmlContent) { return "[]"; }
-function _$(param) {
+var _$ = typeof _$ === "function" ? _$ : function(param) {
       // -------------------------------------------------------------
       // 1. HELPER PARSER & UTILS
       // -------------------------------------------------------------

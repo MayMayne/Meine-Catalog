@@ -2,7 +2,7 @@
   "schema": "meine.repo.v1",
   "category": "short",
   "name": "Meine Phim Ngắn Dọc (Shorts)",
-  "description": "Kho nguồn phim ngắn & video dọc lướt liên tục (25 nguồn: DramaBox, Narto, 2048AI, 91Porna Shorts, TikTok, FreeReels, Hồng Quả...).",
+  "description": "Kho nguồn phim ngắn & video dọc lướt liên tục (24 nguồn: DramaBox, Narto, 2048AI, 91Porna Shorts, TikTok, FreeReels, Hồng Quả...).",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
   "verifiedAt": "2026-12-11T00:50:09Z",
   "plugins": [
@@ -62,14 +62,15 @@
       "key": "gamomephim",
       "id": "gamomephim",
       "name": "Gà Mờ Short",
-      "version": "2.3",
+      "version": "2.4",
       "type": "SHORT",
       "file": "gamomephim_plugin.js",
       "baseUrl": "https://gamomephim.org",
       "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/gamomephim.png",
       "author": "Alokillgtv",
       "description": "Phim ngắn dọc Vietsub & Lồng tiếng chọn lọc từ Gà Mờ.",
-      "isNSFW": false
+      "isNSFW": false,
+      "isEnabled": true
     },
     {
       "key": "shortflix",
@@ -286,24 +287,9 @@
       "isNSFW": true
     },
     {
-      "key": "vbook_hongguo_short",
-      "id": "vbook_hongguo_short",
+      "key": "hongguo",
+      "id": "hongguo",
       "name": "Hồng Quả (Phim Ngắn)",
-      "version": "19",
-      "type": "SHORT",
-      "kind": "vbookJS",
-      "file": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/video/hongguo/plugin.zip",
-      "pluginZipURL": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/video/hongguo/plugin.zip",
-      "baseUrl": "https://hongguoduanju.com",
-      "iconUrl": "https://vbook.trasua.workers.dev/s/SMVfAou7fZmyjrMHiGNy_A/FQ-video/icon.png",
-      "author": "duongden",
-      "description": "Phim ngắn Trung Quốc Hồng Quả (thay thế FQ Video)",
-      "isNSFW": false
-    },
-    {
-      "key": "h_ng_qu",
-      "id": "h_ng_qu",
-      "name": "Hồng quả",
       "version": "62",
       "type": "SHORT",
       "kind": "vbookJS",
@@ -312,7 +298,7 @@
       "baseUrl": "https://hongguoduanju.com",
       "iconUrl": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/video/hongguo/icon.png",
       "author": "Đường đen",
-      "description": "Phim ngắn và hoạt hình Hongguo",
+      "description": "Phim ngắn và hoạt hình Hồng Quả (Hongguo).",
       "isNSFW": false
     },
     {
