@@ -1801,5 +1801,397 @@
   "mirrors": [
     "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/catalog/phim.json"
   ],
-  "catalog": []
+  "catalog": [
+    {
+      "id": "seed-kkphim-tru-bat-gioi-dai-nao-thien-dinh",
+      "title": "Trư Bát Giới Đại Náo Thiên Đình",
+      "subtitle": "喜气洋洋猪八戒 · 2005",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/tru-bat-gioi-dai-nao-thien-dinh-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/tru-bat-gioi-dai-nao-thien-dinh-thumb.webp",
+      "year": "2005",
+      "status": "Hoàn Tất (43/43)",
+      "badge": "Hoàn Tất (43/43) · FHD",
+      "genres": [
+        "Hài Hước",
+        "Thần Thoại",
+        "Cổ Trang"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-tru-bat-gioi-dai-nao-thien-dinh",
+      "seriesTitle": "Trư Bát Giới Đại Náo Thiên Đình",
+      "detailURL": "https://phimapi.com/phim/tru-bat-gioi-dai-nao-thien-dinh",
+      "workDetailURL": "https://phimapi.com/phim/tru-bat-gioi-dai-nao-thien-dinh"
+    },
+    {
+      "id": "seed-kkphim-golf-thu-ky-tai-phan-2",
+      "title": "Golf Thủ Kỳ Tài - Stick 2",
+      "subtitle": "Stick Season 2 · 2025",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261216/golf-thu-ky-tai-phan-2-poster-2.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261216/golf-thu-ky-tai-phan-2-thumb-2.webp",
+      "year": "2025",
+      "status": "Hoàn Tất (10/10)",
+      "badge": "Hoàn Tất (10/10) · FHD",
+      "genres": [
+        "Hài Hước",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-golf-thu-ky-tai-phan-2",
+      "seriesTitle": "Golf Thủ Kỳ Tài - Stick 2",
+      "detailURL": "https://phimapi.com/phim/golf-thu-ky-tai-phan-2",
+      "workDetailURL": "https://phimapi.com/phim/golf-thu-ky-tai-phan-2"
+    },
+    {
+      "id": "seed-kkphim-justice-league-unlimited-phan-3",
+      "title": "Justice League Unlimited (Phần 3)",
+      "subtitle": "Justice League Unlimited · 2004",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-3-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-3-thumb.webp",
+      "year": "2004",
+      "status": "Hoàn Tất (13/13)",
+      "badge": "Hoàn Tất (13/13) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hành Động",
+        "Phiêu Lưu"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-justice-league-unlimited-phan-3",
+      "seriesTitle": "Justice League Unlimited (Phần 3)",
+      "detailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-3",
+      "workDetailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-3"
+    },
+    {
+      "id": "seed-kkphim-justice-league-unlimited-phan-2",
+      "title": "Justice League Unlimited (Phần 2)",
+      "subtitle": "Justice League Unlimited · 2004",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-2-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-2-thumb.webp",
+      "year": "2004",
+      "status": "Hoàn Tất (13/13)",
+      "badge": "Hoàn Tất (13/13) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hành Động",
+        "Phiêu Lưu"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-justice-league-unlimited-phan-2",
+      "seriesTitle": "Justice League Unlimited (Phần 2)",
+      "detailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-2",
+      "workDetailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-2"
+    },
+    {
+      "id": "seed-kkphim-thong-long-ma-quy-cai-doi-mang",
+      "title": "Thòng Lọng Ma: Quỷ Cái Đòi Mạng",
+      "subtitle": "The Rope Curse 4: Kuntilanak · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/thong-long-ma-quy-cai-doi-mang-poster-2.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/thong-long-ma-quy-cai-doi-mang-thumb-2.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Tâm Lý",
+        "Bí Ẩn",
+        "Kinh Dị"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-thong-long-ma-quy-cai-doi-mang",
+      "seriesTitle": "Thòng Lọng Ma: Quỷ Cái Đòi Mạng",
+      "detailURL": "https://phimapi.com/phim/thong-long-ma-quy-cai-doi-mang",
+      "workDetailURL": "https://phimapi.com/phim/thong-long-ma-quy-cai-doi-mang"
+    },
+    {
+      "id": "seed-kkphim-justice-league-unlimited-phan-1",
+      "title": "Justice League Unlimited (Phần 1)",
+      "subtitle": "Justice League Unlimited · 2004",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-1-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/justice-league-unlimited-phan-1-thumb.webp",
+      "year": "2004",
+      "status": "Hoàn Tất (13/13)",
+      "badge": "Hoàn Tất (13/13) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hành Động",
+        "Phiêu Lưu"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-justice-league-unlimited-phan-1",
+      "seriesTitle": "Justice League Unlimited (Phần 1)",
+      "detailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-1",
+      "workDetailURL": "https://phimapi.com/phim/justice-league-unlimited-phan-1"
+    },
+    {
+      "id": "seed-kkphim-frankenhooker",
+      "title": "Frankenhooker",
+      "subtitle": "Frankenhooker · 1990",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/frankenhooker-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/frankenhooker-thumb.webp",
+      "year": "1990",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hài Hước",
+        "Kinh Dị",
+        "Khoa Học"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-frankenhooker",
+      "seriesTitle": "Frankenhooker",
+      "detailURL": "https://phimapi.com/phim/frankenhooker",
+      "workDetailURL": "https://phimapi.com/phim/frankenhooker"
+    },
+    {
+      "id": "seed-kkphim-ga-tho-cap",
+      "title": "Gã thợ cáp",
+      "subtitle": "The Cable Guy · 1996",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/upload/vod/20231108-1/16010ddbaa3a8dcb5aa54bc8fe291b46.jpg",
+      "backdropURL": "https://phimimg.com/upload/vod/20231108-1/3486ea7da7c634362a1932eea25cb7dd.jpg",
+      "year": "1996",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hài Hước",
+        "Chính Kịch",
+        "Tâm Lý"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-ga-tho-cap",
+      "seriesTitle": "Gã thợ cáp",
+      "detailURL": "https://phimapi.com/phim/ga-tho-cap",
+      "workDetailURL": "https://phimapi.com/phim/ga-tho-cap"
+    },
+    {
+      "id": "seed-kkphim-raising-hope",
+      "title": "Raising Hope",
+      "subtitle": "Raising Hope · 2010",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/raising-hope-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/raising-hope-thumb.webp",
+      "year": "2010",
+      "status": "Hoàn Tất (88/88)",
+      "badge": "Hoàn Tất (88/88) · FHD",
+      "genres": [
+        "Hài Hước",
+        "Gia Đình"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-raising-hope",
+      "seriesTitle": "Raising Hope",
+      "detailURL": "https://phimapi.com/phim/raising-hope",
+      "workDetailURL": "https://phimapi.com/phim/raising-hope"
+    },
+    {
+      "id": "seed-kkphim-toi-vao-vai-rocky",
+      "title": "Tôi Vào Vai Rocky",
+      "subtitle": "I Play Rocky · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261223/toi-vao-vai-rocky-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261223/toi-vao-vai-rocky-thumb.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Chính Kịch",
+        "Lịch Sử"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-toi-vao-vai-rocky",
+      "seriesTitle": "Tôi Vào Vai Rocky",
+      "detailURL": "https://phimapi.com/phim/toi-vao-vai-rocky",
+      "workDetailURL": "https://phimapi.com/phim/toi-vao-vai-rocky"
+    },
+    {
+      "id": "seed-kkphim-focker-in-law",
+      "title": "Gặp Gỡ Thông Gia: Dâu Mới Trình Làng",
+      "subtitle": "Focker In-Law · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261225/focker-in-law-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261225/focker-in-law-thumb.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hài Hước",
+        "Tình Cảm"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-focker-in-law",
+      "seriesTitle": "Gặp Gỡ Thông Gia: Dâu Mới Trình Làng",
+      "detailURL": "https://phimapi.com/phim/focker-in-law",
+      "workDetailURL": "https://phimapi.com/phim/focker-in-law"
+    },
+    {
+      "id": "seed-kkphim-digger",
+      "title": "Digger",
+      "subtitle": "Digger · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261212/digger-poster-3.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261212/digger-thumb-3.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hài Hước",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-digger",
+      "seriesTitle": "Digger",
+      "detailURL": "https://phimapi.com/phim/digger",
+      "workDetailURL": "https://phimapi.com/phim/digger"
+    },
+    {
+      "id": "seed-kkphim-song-song-va-vuong-goc",
+      "title": "Song Song Và Vuông Góc",
+      "subtitle": "平行と垂直 · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/song-song-va-vuong-goc-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/song-song-va-vuong-goc-thumb.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Chính Kịch",
+        "Gia Đình"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-song-song-va-vuong-goc",
+      "seriesTitle": "Song Song Và Vuông Góc",
+      "detailURL": "https://phimapi.com/phim/song-song-va-vuong-goc",
+      "workDetailURL": "https://phimapi.com/phim/song-song-va-vuong-goc"
+    },
+    {
+      "id": "seed-kkphim-white-blast",
+      "title": "White Blast",
+      "subtitle": "폭설 · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/white-blast-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/white-blast-thumb.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Tâm Lý",
+        "Bí Ẩn",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-white-blast",
+      "seriesTitle": "White Blast",
+      "detailURL": "https://phimapi.com/phim/white-blast",
+      "workDetailURL": "https://phimapi.com/phim/white-blast"
+    },
+    {
+      "id": "seed-kkphim-hoa-thuoc-duoc-tim",
+      "title": "Hoa Thược Dược Tím",
+      "subtitle": "Purple Dahlia · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261228/hoa-thuoc-duoc-tim-poster-2.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261228/hoa-thuoc-duoc-tim-thumb-2.webp",
+      "year": "2026",
+      "status": "Tập 08",
+      "badge": "Tập 08 · FHD",
+      "genres": [
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-hoa-thuoc-duoc-tim",
+      "seriesTitle": "Hoa Thược Dược Tím",
+      "detailURL": "https://phimapi.com/phim/hoa-thuoc-duoc-tim",
+      "workDetailURL": "https://phimapi.com/phim/hoa-thuoc-duoc-tim"
+    },
+    {
+      "id": "seed-kkphim-osen",
+      "title": "Osen",
+      "subtitle": "おせん · 2008",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261230/osen-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261230/osen-thumb.webp",
+      "year": "2008",
+      "status": "Hoàn Tất (10/10)",
+      "badge": "Hoàn Tất (10/10) · FHD",
+      "genres": [
+        "Hài Hước",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Phim"
+      ],
+      "seriesID": "seed-kkphim-osen",
+      "seriesTitle": "Osen",
+      "detailURL": "https://phimapi.com/phim/osen",
+      "workDetailURL": "https://phimapi.com/phim/osen"
+    }
+  ]
 }

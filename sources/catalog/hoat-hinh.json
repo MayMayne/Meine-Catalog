@@ -823,5 +823,295 @@
   "mirrors": [
     "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/catalog/hoat-hinh.json"
   ],
-  "catalog": []
+  "catalog": [
+    {
+      "id": "seed-kkphim-hau-tay-du-ky-mua-1-tien-truyen",
+      "title": "Hậu Tây Du Ký",
+      "subtitle": "后西游记 · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261229/hau-tay-du-ky-mua-1-tien-truyen-poster-3.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261229/hau-tay-du-ky-mua-1-tien-truyen-thumb-3.webp",
+      "year": "2026",
+      "status": "Tập 10",
+      "badge": "Tập 10 · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-hau-tay-du-ky-mua-1-tien-truyen",
+      "seriesTitle": "Hậu Tây Du Ký",
+      "detailURL": "https://phimapi.com/phim/hau-tay-du-ky-mua-1-tien-truyen",
+      "workDetailURL": "https://phimapi.com/phim/hau-tay-du-ky-mua-1-tien-truyen"
+    },
+    {
+      "id": "seed-kkphim-family-guy-phan-22",
+      "title": "Family Guy (Phần 22)",
+      "subtitle": "Family Guy (Season 22) · 2023",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/upload/vod/20251015-1/7e629e19f2c45548bf8d2d163ef85440.jpg",
+      "backdropURL": "https://phimimg.com/upload/vod/20251015-1/43a6814436f3e07ad0767ddd925cebe5.jpg",
+      "year": "2023",
+      "status": "Hoàn Tất (15/15)",
+      "badge": "Hoàn Tất (15/15) · FHD",
+      "genres": [
+        "Hài Hước"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-family-guy-phan-22",
+      "seriesTitle": "Family Guy (Phần 22)",
+      "detailURL": "https://phimapi.com/phim/family-guy-phan-22",
+      "workDetailURL": "https://phimapi.com/phim/family-guy-phan-22"
+    },
+    {
+      "id": "seed-kkphim-vua-bong-chuyen-haikyuu-phan-2",
+      "title": "Vua Bóng Chuyền Haikyuu (Phần 2)",
+      "subtitle": "Haikyu!! (Season 2) · 2015",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/upload/vod/20241125-1/f608be8432714f44cb5b8232f0d0896b.jpg",
+      "backdropURL": "https://phimimg.com/upload/vod/20241125-1/7df91aef427b62143caf23c93eb291a7.jpg",
+      "year": "2015",
+      "status": "Hoàn Tất (25/25)",
+      "badge": "Hoàn Tất (25/25) · FHD",
+      "genres": [
+        "Hành Động",
+        "Phiêu Lưu"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-vua-bong-chuyen-haikyuu-phan-2",
+      "seriesTitle": "Vua Bóng Chuyền Haikyuu (Phần 2)",
+      "detailURL": "https://phimapi.com/phim/vua-bong-chuyen-haikyuu-phan-2",
+      "workDetailURL": "https://phimapi.com/phim/vua-bong-chuyen-haikyuu-phan-2"
+    },
+    {
+      "id": "seed-kkphim-phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai",
+      "title": "Pháp Sư Gian Lận Bị Sa Thải Tận Hưởng Cuộc Sống Thứ Hai",
+      "subtitle": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261008/phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261008/phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai-thumb.webp",
+      "year": "2026",
+      "status": "Hoàn Tất (12/12)",
+      "badge": "Hoàn Tất (12/12) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước",
+        "Hành Động"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai",
+      "seriesTitle": "Pháp Sư Gian Lận Bị Sa Thải Tận Hưởng Cuộc Sống Thứ Hai",
+      "detailURL": "https://phimapi.com/phim/phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai",
+      "workDetailURL": "https://phimapi.com/phim/phap-su-gian-lan-bi-sa-thai-tan-huong-cuoc-song-thu-hai"
+    },
+    {
+      "id": "seed-kkphim-dau-pha-thuong-khung-phan-5",
+      "title": "Đấu Phá Thương Khung (Phần 5)",
+      "subtitle": "Fights Break Sphere (Season 5) · 2022",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/upload/vod/20240822-1/58a4a1135f235b376641c5171d410b04.jpg",
+      "backdropURL": "https://phimimg.com/upload/vod/20240822-1/27bfb98b2cf23111b0c11e82b0483fc4.jpg",
+      "year": "2022",
+      "status": "Tập 219",
+      "badge": "Tập 219 · FHD",
+      "genres": [
+        "Phiêu Lưu",
+        "Viễn Tưởng"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-dau-pha-thuong-khung-phan-5",
+      "seriesTitle": "Đấu Phá Thương Khung (Phần 5)",
+      "detailURL": "https://phimapi.com/phim/dau-pha-thuong-khung-phan-5",
+      "workDetailURL": "https://phimapi.com/phim/dau-pha-thuong-khung-phan-5"
+    },
+    {
+      "id": "seed-kkphim-family-guy-phan-25",
+      "title": "Family Guy (Phần 25)",
+      "subtitle": "Family Guy (Season 25) · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261227/family-guy-phan-25-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261227/family-guy-phan-25-thumb.webp",
+      "year": "2026",
+      "status": "Tập 2",
+      "badge": "Tập 2 · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-family-guy-phan-25",
+      "seriesTitle": "Family Guy (Phần 25)",
+      "detailURL": "https://phimapi.com/phim/family-guy-phan-25",
+      "workDetailURL": "https://phimapi.com/phim/family-guy-phan-25"
+    },
+    {
+      "id": "seed-kkphim-family-guy-phan-23",
+      "title": "Family Guy (Phần 23)",
+      "subtitle": "Family Guy (Season 23) · 2025",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/upload/vod/20250817-1/2ffd0e8889237a94a69ae3ab53b72351.jpg",
+      "backdropURL": "https://phimimg.com/upload/vod/20250817-1/bab4e7af58f8c1e5148b0ae15aa3ee68.jpg",
+      "year": "2025",
+      "status": "Hoàn Tất (18/18)",
+      "badge": "Hoàn Tất (18/18) · FHD",
+      "genres": [
+        "Hài Hước"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-family-guy-phan-23",
+      "seriesTitle": "Family Guy (Phần 23)",
+      "detailURL": "https://phimapi.com/phim/family-guy-phan-23",
+      "workDetailURL": "https://phimapi.com/phim/family-guy-phan-23"
+    },
+    {
+      "id": "seed-kkphim-family-guy-phan-24",
+      "title": "Family Guy (Phần 24)",
+      "subtitle": "Family Guy (Season 24) · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261227/family-guy-phan-24-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261227/family-guy-phan-24-thumb.webp",
+      "year": "2026",
+      "status": "Hoàn Tất (15/15)",
+      "badge": "Hoàn Tất (15/15) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-family-guy-phan-24",
+      "seriesTitle": "Family Guy (Phần 24)",
+      "detailURL": "https://phimapi.com/phim/family-guy-phan-24",
+      "workDetailURL": "https://phimapi.com/phim/family-guy-phan-24"
+    },
+    {
+      "id": "seed-kkphim-dau-truong-am-nhac-thriller",
+      "title": "Đấu trường âm nhạc: Thriller",
+      "subtitle": "Sing: Thriller · 2024",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261222/dau-truong-am-nhac-thriller-poster-2.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261222/dau-truong-am-nhac-thriller-thumb-2.webp",
+      "year": "2024",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước",
+        "Viễn Tưởng"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-dau-truong-am-nhac-thriller",
+      "seriesTitle": "Đấu trường âm nhạc: Thriller",
+      "detailURL": "https://phimapi.com/phim/dau-truong-am-nhac-thriller",
+      "workDetailURL": "https://phimapi.com/phim/dau-truong-am-nhac-thriller"
+    },
+    {
+      "id": "seed-kkphim-ted-the-animated-series",
+      "title": "Chú Gấu Ted: Bản Hoạt Hình",
+      "subtitle": "ted: the animated series · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261221/ted-the-animated-series-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261221/ted-the-animated-series-thumb.webp",
+      "year": "2026",
+      "status": "Hoàn Tất (8/8)",
+      "badge": "Hoàn Tất (8/8) · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-ted-the-animated-series",
+      "seriesTitle": "Chú Gấu Ted: Bản Hoạt Hình",
+      "detailURL": "https://phimapi.com/phim/ted-the-animated-series",
+      "workDetailURL": "https://phimapi.com/phim/ted-the-animated-series"
+    },
+    {
+      "id": "seed-kkphim-tad-and-the-magic-lamp",
+      "title": "Tadeo Jones và Cây Đèn Thần",
+      "subtitle": "Tad and the Magic Lamp · 2026",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261221/tad-and-the-magic-lamp-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261221/tad-and-the-magic-lamp-thumb.webp",
+      "year": "2026",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Hài Hước",
+        "Gia Đình"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-tad-and-the-magic-lamp",
+      "seriesTitle": "Tadeo Jones và Cây Đèn Thần",
+      "detailURL": "https://phimapi.com/phim/tad-and-the-magic-lamp",
+      "workDetailURL": "https://phimapi.com/phim/tad-and-the-magic-lamp"
+    },
+    {
+      "id": "seed-kkphim-the-last-blossom-housenka",
+      "title": "Đóa Hoa Cuối Cùng",
+      "subtitle": "The Last Blossom · 2025",
+      "kind": "cinema",
+      "symbol": "film",
+      "coverURL": "https://phimimg.com/uploads/movies/20261221/the-last-blossom-housenka-poster.webp",
+      "backdropURL": "https://phimimg.com/uploads/movies/20261221/the-last-blossom-housenka-thumb.webp",
+      "year": "2025",
+      "status": "Full",
+      "badge": "Full · FHD",
+      "genres": [
+        "Hoạt Hình",
+        "Chính Kịch"
+      ],
+      "tags": [
+        "up:vax.movie.kkphim",
+        "Hoạt hình"
+      ],
+      "seriesID": "seed-kkphim-the-last-blossom-housenka",
+      "seriesTitle": "Đóa Hoa Cuối Cùng",
+      "detailURL": "https://phimapi.com/phim/the-last-blossom-housenka",
+      "workDetailURL": "https://phimapi.com/phim/the-last-blossom-housenka"
+    }
+  ]
 }
