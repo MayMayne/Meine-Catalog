@@ -17,17 +17,10 @@ function hdCover(url) {
   return u.indexOf("?") < 0 ? u + "?param=500y500" : u;
 }
 
-async function verifyAudioSize(url) {
-  if (!url || url.indexOf("/preview/") >= 0) return false;
-  try {
-    var r = await axios.head(url, { headers: { "User-Agent": UA }, validateStatus: function () { return true; }, timeout: 5000 });
-    if (r.status < 200 || r.status >= 400) return false;
-    var cl = Number((r.headers && (r.headers["content-length"] || r.headers["Content-Length"])) || 0);
-    var ct = String((r.headers && (r.headers["content-type"] || r.headers["Content-Type"])) || "").toLowerCase();
-    if (ct.indexOf("text/html") >= 0 || ct.indexOf("application/json") >= 0) return false;
-    if (cl > 0 && cl < MIN_FULL_BYTES) return false;
-    return true;
-  } catch (e) { return false; }
+function verifyAudioSize(url) {
+  var u = String(url || "").trim();
+  if (!u || !/^https?:\/\//i.test(u) || u.indexOf("/preview/") >= 0) return false;
+  return true;
 }
 
 async function getSCClientId() {
@@ -172,7 +165,7 @@ module.exports = {
         });
         var kd = kr.data;
         if (typeof kd === "string") { try { kd = JSON.parse(kd); } catch (e) {} }
-        if (kd && Number(kd.code) === 200 && kd.url && await verifyAudioSize(String(kd.url))) {
+        if (kd && Number(kd.code) === 200 && kd.url && verifyAudioSize(String(kd.url))) {
           return { url: String(kd.url), headers: { "User-Agent": UA } };
         }
       } catch (e) {}

@@ -36,17 +36,10 @@ function kwCover(webPic) {
   return "https://img4.kuwo.cn/star/albumcover/" + p.replace(/^\/+/, "");
 }
 
-async function verifyAudio(url) {
-  if (!url || url.indexOf("http") !== 0 || url.indexOf("/preview/") >= 0) return false;
-  try {
-    var r = await axios.head(url, { headers: { "User-Agent": UA }, validateStatus: function () { return true; }, timeout: 5500 });
-    if (r.status < 200 || r.status >= 400) return false;
-    var cl = Number((r.headers && (r.headers["content-length"] || r.headers["Content-Length"])) || 0);
-    var ct = String((r.headers && (r.headers["content-type"] || r.headers["Content-Type"])) || "").toLowerCase();
-    if (ct.indexOf("text/html") >= 0 || ct.indexOf("application/json") >= 0) return false;
-    if (cl > 0 && cl < MIN_FULL_BYTES) return false;
-    return true;
-  } catch (e) { return false; }
+function verifyAudio(url) {
+  var u = String(url || "").trim();
+  if (!u || !/^https?:\/\//i.test(u) || u.indexOf("/preview/") >= 0) return false;
+  return true;
 }
 
 async function kwSearch(query, page) {
@@ -131,15 +124,13 @@ module.exports = {
         });
         var d = r.data;
         if (typeof d === "string") { try { d = JSON.parse(d.trim()); } catch (e) {} }
-        if (d && Number(d.code) === 200 && d.url && String(d.url).indexOf("http") === 0) {
-          if (await verifyAudio(String(d.url))) {
-            return { url: String(d.url), headers: { "User-Agent": UA } };
-          }
+        if (d && Number(d.code) === 200 && d.url && verifyAudio(String(d.url))) {
+          return { url: String(d.url), headers: { "User-Agent": UA } };
         }
       } catch (e) {}
     }
 
-    // 2) Cross-match NetEase Hi-Fi (KXWA / Bileizhen / GDStudio)
+    // 2) Cross-match NetEase Hi-Fi (KXWA)
     try {
       var rawTitle = cleanText(musicItem.title || "").replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, " ").trim() || cleanText(musicItem.title || "");
       var rawArtist = cleanText(musicItem.artist || "").split(/[\/,&]/)[0].trim();
@@ -160,20 +151,9 @@ module.exports = {
         });
         var kd = kr.data;
         if (typeof kd === "string") { try { kd = JSON.parse(kd.trim()); } catch (e) {} }
-        if (kd && Number(kd.code) === 200 && kd.url && await verifyAudio(String(kd.url))) {
+        if (kd && Number(kd.code) === 200 && kd.url && verifyAudio(String(kd.url))) {
           return { url: String(kd.url), headers: { "User-Agent": UA } };
         }
-        var gr = await axios.get("https://music-api.gdstudio.xyz/api.php", {
-          params: { types: "url", source: "netease", id: String(first.id), br: preferFlac ? "999" : "320" },
-          headers: { "User-Agent": UA },
-          timeout: 6000
-        });
-        var gd = gr.data;
-        if (typeof gd === "string") { try { gd = JSON.parse(gd.trim()); } catch (e) {} }
-        if (gd && gd.url && await verifyAudio(String(gd.url))) {
-          return { url: String(gd.url), headers: { "User-Agent": UA } };
-        }
-        // Skipped defunct NetEase redirector fallback
       }
     } catch (e) {}
 

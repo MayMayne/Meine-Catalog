@@ -21,12 +21,6 @@ const KW_DECRYPT_PROXY = {
     ekeyParamName: 'ekey',
 };
 
-const CHKSZ_CONFIG = {
-    apikey: '',
-    enableNetease: true,
-    enableQQ: true,
-};
-
 // 卡密：预留（暂不启用）
 const LICENSE_CONFIG = {
     code: '',
@@ -38,19 +32,13 @@ const URL_CONFIG = {
         primary: 'yy.kxwa.top',         // 主 API（旧域名被注册局封禁，统一走这个）
         middle:  'yy.kxwa.top',         // 兼容字段：与主域名一致（不再使用旧域名）
         backup:  'yy.kxwa.top',         // 备用：与主一致
-        gdStudio: 'music-api.gdstudio.xyz',
-        chkszNew: 'api.chksz.com'
     },
     paths: {
         backend: '/lx/api/',
         version: '/lx/versionh2.php',
         update: '/lx/vers.php',
         ip: '/ip.php',
-        gdApi: '/api.php',
-        chkszNetease: '/api/163_music',
-        chkszQQ: '/api/qq_music'
-    },
-    gdParams: 'use_xbridge3=true&loader_name=forest&need_sec_link=1&sec_link_scene=im&theme=light'
+    }
 };
 
 const buildUrl = (domainKey, pathKey, extraQuery = '') => {
@@ -114,20 +102,6 @@ const MUSIC_QUALITIES = {
     mg: ['128k','320k','flac'],
     qs: ['128k','320k','flac','spatial','hires']
 };
-
-const CHKSZ_NETEASE_LEVEL_MAP = {
-    '128k': 'standard', '320k': 'exhigh', 'flac': 'lossless',
-    'hires': 'hires', 'atmos': 'jymaster', 'master': 'jymaster'
-};
-
-const CHKSZ_QQ_SIZE_MAP = {
-    '128k': '128k', '192k': '320k', '320k': '320k',
-    'flac': 'flac', 'hires': 'hires',
-    'atmos': 'master', 'atmos_plus': 'master', 'master': 'master'
-};
-
-const GD_BR_MAP = { '128k':'128', '320k':'320', 'flac':'740', 'hires':'999' };
-const GD_SUPPORTED_QUALITIES = new Set(['128k','320k','flac','hires']);
 
 const TOKEN_TTL = 4 * 60 * 1000;   // 服务端有效期 5 分钟，本地提前 1 分钟换新，避开边界过期
 
@@ -338,44 +312,6 @@ async function fetchIp() {
     } catch (e) {}
 }
 
-async function getWyChkszUrl(id, quality) {
-    const level = CHKSZ_NETEASE_LEVEL_MAP[quality];
-    if (!level) throw new Error('chksz不支持该品质');
-    const url = `https://${URL_CONFIG.domains.chkszNew}${URL_CONFIG.paths.chkszNetease}?id=${id}&level=${level}&apikey=${encodeURIComponent(CHKSZ_CONFIG.apikey)}`;
-    const resp = await httpFetch(url, { headers: { 'User-Agent': 'LX-Music-Mobile' }, timeout: 8000 });
-    if (resp.statusCode !== 200 || resp.body.code !== 200 || !resp.body.data?.url) {
-        throw new Error(`chksz网易失败(${resp.statusCode}): ${resp.body?.msg || '未返回url'}`);
-    }
-    return { url: resp.body.data.url, lyric: null, cover: resp.body.data.picUrl || null };
-}
-
-async function getTxChkszUrl(musicInfo, quality) {
-    const size = CHKSZ_QQ_SIZE_MAP[quality];
-    if (!size) throw new Error('chksz不支持该品质');
-    const mid = musicInfo.songmid || musicInfo.id;
-    if (!mid) throw new Error('缺少QQ mid');
-    const url = `https://${URL_CONFIG.domains.chkszNew}${URL_CONFIG.paths.chkszQQ}?mid=${mid}&size=${size}&type=json&apikey=${encodeURIComponent(CHKSZ_CONFIG.apikey)}`;
-    const resp = await httpFetch(url, { headers: { 'User-Agent': 'LX-Music-Mobile' }, timeout: 8000 });
-    if (resp.statusCode !== 200 || resp.body.code !== 200 || !resp.body.url) {
-        throw new Error(`chksz QQ失败(${resp.statusCode}): ${resp.body?.msg || '未返回url'}`);
-    }
-    return { url: resp.body.url, lyric: resp.body.lrc || null, cover: resp.body.cover || null };
-}
-
-async function getWyGDUrl(id, q) {
-    const br = GD_BR_MAP[q] || '320';
-    const url = buildUrl('gdStudio', 'gdApi', `&${URL_CONFIG.gdParams}&types=url&source=netease&id=${id}&br=${br}`);
-    let resp = await httpFetch(url, { headers: { 'User-Agent': 'LX-Music-Mobile' }, timeout: 8000 });
-    if (q === 'hires' && (resp.statusCode !== 200 || !resp.body.url)) {
-        const fallbackUrl = buildUrl('gdStudio', 'gdApi', `&${URL_CONFIG.gdParams}&types=url&source=netease&id=${id}&br=740`);
-        resp = await httpFetch(fallbackUrl, { headers: { 'User-Agent': 'LX-Music-Mobile' }, timeout: 8000 });
-    }
-    if (resp.statusCode !== 200 || !resp.body.url) {
-        throw new Error(`GD接口状态${resp.statusCode}，未返回音频`);
-    }
-    return { url: resp.body.url, lyric: null, cover: null };
-}
-
 // 自建后端接口（通用）
 async function getUrlFromBackend(source, musicInfo, quality) {
     const backendSource = SOURCE_MAP[source] || source;
@@ -443,12 +379,9 @@ async function fetchMusicUrl(source, musicInfo, quality) {
 
     let result = { url: '', lyric: null, cover: null };
     let lastError = '';
-    const chkszEnabled = !!(CHKSZ_CONFIG.apikey && CHKSZ_CONFIG.apikey.trim());
 
     // --- 酷我音乐 ---
     if (source === 'kw') {
-        // 统一走本站取链：音质兜底、短链签名、加密解密都在服务端完成，
-        // 插件里不再直连酷我，避免本地链路失效时整首放不出来。
         try {
             result = await getUrlFromBackend('kw', musicInfo, actualQuality);
         } catch (e) {
@@ -457,43 +390,17 @@ async function fetchMusicUrl(source, musicInfo, quality) {
     }
     // --- 网易云音乐 ---
     else if (source === 'wy') {
-        if (chkszEnabled && CHKSZ_CONFIG.enableNetease) {
-            try {
-                result = await getWyChkszUrl(id, actualQuality);
-            } catch (e) {
-                lastError = `chksz网易失败: ${e.message}`;
-            }
-        }
-
-        if (!result.url) {
-            try {
-                result = await getUrlFromBackend('wy', musicInfo, actualQuality);
-            } catch (e) {
-                lastError = `后端聚合失败: ${e.message}`;
-            }
-        }
-
-        if (!result.url && GD_SUPPORTED_QUALITIES.has(actualQuality)) {
-            try {
-                result = await getWyGDUrl(id, actualQuality);
-            } catch (e) {
-                lastError = `GD接口失败: ${e.message}`;
-            }
+        try {
+            result = await getUrlFromBackend('wy', musicInfo, actualQuality);
+        } catch (e) {
+            lastError = `后端聚合失败: ${e.message}`;
         }
     }
     // --- QQ 音乐 ---
     else if (source === 'tx') {
-        if (chkszEnabled && CHKSZ_CONFIG.enableQQ) {
-            try {
-                result = await getTxChkszUrl(musicInfo, actualQuality);
-            } catch (e) { lastError = `chksz QQ失败: ${e.message}`; }
-        }
-
-        if (!result.url) {
-            try {
-                result = await getUrlFromBackend(source, musicInfo, actualQuality);
-            } catch (e) { lastError = `后端失败: ${e.message}`; }
-        }
+        try {
+            result = await getUrlFromBackend(source, musicInfo, actualQuality);
+        } catch (e) { lastError = `后端失败: ${e.message}`; }
 
         if (!result.url) {
             lastError = 'QQ 音乐音源部分时段不可用（上游接口收紧），会尽量维持；'

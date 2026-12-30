@@ -33,17 +33,11 @@ function hdAppleArtwork(url) {
   return u.replace(/\/\d+x\d+bb\.(jpg|png|webp)/i, "/600x600bb.$1");
 }
 
-async function verifyAudioSize(url) {
-  if (!url || url.indexOf("/preview/") >= 0 || url.indexOf("audio-ssl.itunes.apple.com") >= 0) return false;
-  try {
-    var r = await axios.head(url, { headers: { "User-Agent": UA }, validateStatus: function () { return true; }, timeout: 5000 });
-    if (r.status < 200 || r.status >= 400) return false;
-    var cl = Number((r.headers && (r.headers["content-length"] || r.headers["Content-Length"])) || 0);
-    var ct = String((r.headers && (r.headers["content-type"] || r.headers["Content-Type"])) || "").toLowerCase();
-    if (ct.indexOf("text/html") >= 0 || ct.indexOf("application/json") >= 0) return false;
-    if (cl > 0 && cl < MIN_FULL_BYTES) return false;
-    return true;
-  } catch (e) { return false; }
+function verifyAudioSize(url) {
+  var u = String(url || "").trim();
+  if (!u || !/^https?:\/\//i.test(u)) return false;
+  if (u.indexOf("/preview/") >= 0 || u.indexOf("audio-ssl.itunes.apple.com") >= 0) return false;
+  return true;
 }
 
 async function resolveViaNetEaseHiFi(title, artist, targetDur, quality) {
@@ -89,7 +83,7 @@ async function resolveViaNetEaseHiFi(title, artist, targetDur, quality) {
         var kr = await axios.get("https://yy.kxwa.top/lx/api/", { params: { source: "wy", id: wyId, quality: kQuals[k] }, headers: { "User-Agent": UA }, timeout: 6000 });
         var kd = kr.data;
         if (typeof kd === "string") { try { kd = JSON.parse(kd.trim()); } catch (e) {} }
-        if (kd && Number(kd.code) === 200 && kd.url && await verifyAudioSize(String(kd.url))) {
+        if (kd && Number(kd.code) === 200 && kd.url && verifyAudioSize(String(kd.url))) {
           return { url: String(kd.url), headers: { "User-Agent": UA } };
         }
       } catch (e) {}
@@ -134,7 +128,7 @@ async function resolveViaKuWo(title, artist) {
         var kr = await axios.get("https://yy.kxwa.top/lx/api/", { params: { source: "kw", id: rid, quality: "320k" }, headers: { "User-Agent": UA }, timeout: 6000 });
         var kd = kr.data;
         if (typeof kd === "string") { try { kd = JSON.parse(kd.trim()); } catch (e) {} }
-        if (kd && Number(kd.code) === 200 && kd.url && await verifyAudioSize(String(kd.url))) {
+        if (kd && Number(kd.code) === 200 && kd.url && verifyAudioSize(String(kd.url))) {
           return { url: String(kd.url), headers: { "User-Agent": UA } };
         }
       } catch (e2) {}
@@ -233,7 +227,7 @@ async function resolveViaJioSaavn(title, artist) {
       if (nArtist && candArtist && candArtist.indexOf(nArtist) < 0 && nArtist.indexOf(candArtist) < 0 && normText(candTitle) !== normText(title)) continue;
       var dl = Array.isArray(rows[i].downloadUrl) ? rows[i].downloadUrl : [];
       var last = dl.length ? dl[dl.length - 1] : null;
-      if (last && last.url && await verifyAudioSize(String(last.url))) {
+      if (last && last.url && verifyAudioSize(String(last.url))) {
         return { url: String(last.url), headers: { "User-Agent": UA } };
       }
     }
