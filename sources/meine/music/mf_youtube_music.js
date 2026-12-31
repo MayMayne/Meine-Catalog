@@ -510,15 +510,9 @@ module.exports = {
     return { isEnd: true, data: list };
   },
 
-  getMediaSource: async function (musicItem) {
-    if (!musicItem) return null;
-    var artist = cleanText(musicItem.artist || "");
-    var title = cleanSongTitle(musicItem.title || "", artist);
-    var dur = Number(musicItem.duration || 0);
-
-    var sc = await resolveViaSoundCloudFull(title, artist, dur);
-    if (sc) return sc;
-
+  getMediaSource: async function () {
+    // Direct YouTube videoId playback is handled natively by MeineNativeMusicEngine.resolveYouTubeInnerTubeAudio.
+    // Never silently cross-search SoundCloud or other platforms (prevents duration/lyrics desync).
     return null;
   },
 

@@ -504,6 +504,24 @@
       ],
       "description": "Lời LRC đồng bộ tra cứu theo mã ISRC.",
       "homepage": "https://lyricify.app"
+    },
+    {
+      "key": "mf_lrc_ytmusic",
+      "name": "YouTube Music Lyrics (LyricFind / Musixmatch)",
+      "engine": "musicfree",
+      "role": "lyrics",
+      "tab": "lyrics",
+      "recommended": true,
+      "origin": "YouTube Music · LyricFind / Musixmatch",
+      "version": "1.0.0",
+      "file": "mf_lrc_ytmusic.js",
+      "badges": [
+        "LyricFind",
+        "Musixmatch",
+        "Native YTM"
+      ],
+      "description": "Lời bài hát gốc trực tiếp từ YouTube Music InnerTube (nguồn LyricFind / Musixmatch); tự xuất LRC khi YouTube trả về mốc thời gian.",
+      "homepage": "https://music.youtube.com"
     }
   ]
 }

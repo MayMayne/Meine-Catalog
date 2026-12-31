@@ -1,242 +1,126 @@
 {
   "schema": "meine.music.repo.v2",
   "category": "music",
-  "name": "Meine Nhạc (BXH Apple Music · Spotify · V-Pop Hot)",
-  "description": "Kho nguồn nhạc thuần túy (lời bài hát được tự động ghép qua API trong trình phát) — ưu tiên trang chủ theo BXH Apple Music Top 50 VN, Spotify Top 50 VN & Global, ZingChart Top 100 · Hi-Fi 320k/FLAC trọn bài.",
+  "name": "Meine Nhạc (Chỉ Nguồn Phát Trực Tiếp Thật)",
+  "description": "Chỉ giữ các nguồn phát thẳng luồng audio thật từ chính nền tảng đó (không BXH giả, không tìm chéo nguồn khác làm lệch thời lượng/lyrics).",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
   "verifiedAt": "2026-12-31",
   "plugins": [
     {
-      "key": "apple_music_vn",
-      "name": "Apple Music · BXH Top 50 VN & Toàn Cầu",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · Apple Music",
-      "version": "1.0.3",
-      "file": "mf_apple_music.js",
-      "badges": [
-        "Apple Top 50 VN",
-        "US-UK / K-Pop",
-        "Full Track",
-        "FLAC/320k"
-      ],
-      "description": "BXH Apple Music Top 50 Việt Nam, US-UK, UK, Hàn Quốc & Nhật Bản thời gian thực — tự động phát bản đầy đủ 320k/FLAC, không preview 30s.",
-      "homepage": "https://music.apple.com/vn"
-    },
-    {
-      "key": "spotify_vn",
-      "name": "Spotify · Top 50 Việt Nam & Global",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · Spotify Charts",
-      "version": "1.0.3",
-      "file": "mf_spotify.js",
-      "badges": [
-        "Spotify Top 50 VN",
-        "Viral 50",
-        "Global",
-        "Full Track"
-      ],
-      "description": "BXH Spotify Top 50 Việt Nam, Viral 50 VN, Hot Hits Vietnam & Global Top 50 — tự động ghép luồng Hi-Fi 320k/FLAC trọn bài.",
-      "homepage": "https://open.spotify.com"
-    },
-    {
-      "key": "mf_vpop_zingchart",
-      "name": "BXH Nhạc Việt · ZingChart Top 100",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · V-Pop Hot",
-      "version": "1.0.2",
-      "file": "mf_vpop_zingchart.js",
-      "badges": [
-        "Top 100 VN",
-        "Full Track",
-        "FLAC/320k",
-        "Zing LRC"
-      ],
-      "description": "BXH #zingchart Top 100 Việt Nam thời gian thực, Top 50 Apple VN & V-Pop Hot — phát 100% trọn bài (FLAC/320k) kèm lời đồng bộ.",
-      "homepage": "https://zingmp3.vn/zing-chart"
-    },
-    {
       "key": "youtube_music_vn",
-      "name": "YouTube Music · V-Pop Thịnh Hành & Global",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · YouTube Music",
-      "version": "1.0.3",
-      "file": "mf_youtube_music.js",
-      "badges": [
-        "V-Pop Hot",
-        "MV Audio",
-        "Remix",
-        "Full Track"
-      ],
-      "description": "V-Pop Thịnh Hành YouTube VN, Nhạc Trẻ Remix, Ballad Chill & US-UK Hot — phát Full Audio 320k/FLAC.",
-      "homepage": "https://music.youtube.com"
-    },
-    {
-      "key": "deezer_charts_vn",
-      "name": "Deezer Charts · Top Toàn Cầu & US-UK",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · Deezer Charts",
-      "version": "1.1.1",
-      "file": "mf_deezer_charts.js",
-      "badges": [
-        "Global Top 50",
-        "US-UK",
-        "Full Track"
-      ],
-      "description": "BXH Deezer Global Top 50 & Top Worldwide — tự động phát bản đầy đủ 320k/FLAC, không preview 30s.",
-      "homepage": "https://www.deezer.com"
-    },
-    {
-      "key": "mf_apple_vn_top",
-      "name": "Top Hits Việt Nam & Toàn Cầu",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "recommended",
-      "recommended": true,
-      "origin": "Meine · Apple Charts",
-      "version": "1.0.1",
-      "file": "mf_apple_vn_top.js",
-      "badges": [
-        "Top 50 VN",
-        "US-UK",
-        "K-Pop",
-        "Full Track"
-      ],
-      "description": "BXH Top 50 Việt Nam, US-UK, K-Pop & J-Pop từ Apple Music với ảnh bìa 600px HD — tự động phát bản đầy đủ 320k/FLAC, không bao giờ cắt 30s.",
-      "homepage": "https://music.apple.com/vn"
-    },
-    {
-      "key": "mf_netease_hifi",
-      "name": "NetEase Hi-Fi (FLAC · 320k)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "Open Source · NetEase",
-      "version": "1.1.1",
-      "file": "mf_netease_hifi.js",
-      "badges": [
-        "FLAC",
-        "320k MP3",
-        "Hot 200",
-        "Song Ngữ"
-      ],
-      "description": "Kho nhạc khổng lồ V-Pop, US-UK, K-Pop, C-Pop & Anime OST chất lượng Lossless FLAC / 320k MP3 trọn bài kèm lời song ngữ.",
-      "homepage": "https://music.163.com"
-    },
-    {
-      "key": "mf_soundcloud_full",
-      "name": "SoundCloud Full-Track (V-Pop & Chill)",
+      "name": "YouTube Music (Audio Trực Tiếp)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "recommended",
       "recommended": true,
-      "origin": "Open Source · SoundCloud",
+      "origin": "Direct · YouTube",
+      "version": "1.0.4",
+      "file": "mf_youtube_music.js",
+      "badges": [
+        "Direct Audio",
+        "V-Pop / Global",
+        "Full Track"
+      ],
+      "description": "Tìm bài hát trực tiếp trên YouTube Music / YouTube và phát thẳng audio từ đúng videoId gốc (không tráo sang nguồn khác).",
+      "homepage": "https://music.youtube.com"
+    },
+    {
+      "key": "mf_soundcloud_full",
+      "name": "SoundCloud Full-Track (Direct HLS)",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "recommended",
+      "recommended": true,
+      "origin": "Direct · SoundCloud",
       "version": "1.0.1",
       "file": "mf_soundcloud_full.js",
       "badges": [
-        "V-Pop",
-        "Lofi",
-        "Full Track",
+        "Direct HLS",
+        "V-Pop / Indie",
         "No Preview"
       ],
-      "description": "SoundCloud bản lọc nghiêm ngặt 100% trọn bài (loại bỏ hoàn toàn bản Go+ preview 30s), ưu tiên V-Pop, Indie, Lofi & Remix Việt.",
+      "description": "Phát thẳng luồng audio đầy đủ từ SoundCloud (lọc bỏ bản Go+ preview 30s).",
       "homepage": "https://soundcloud.com"
     },
     {
       "key": "mf_jiosaavn_320k",
-      "name": "JioSaavn 320k AAC (Global & Pop)",
+      "name": "JioSaavn 320k AAC (Direct)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "international",
       "recommended": true,
-      "origin": "Open Source · JioSaavn",
+      "origin": "Direct · JioSaavn",
       "version": "1.0.0",
       "file": "mf_jiosaavn_320k.js",
       "badges": [
         "320k AAC",
-        "Full Track",
+        "Direct",
         "Global"
       ],
-      "description": "Phát trực tiếp nhạc quốc tế, US-UK & Pop chất lượng cao 320kbps AAC trọn bài, ảnh bìa 500px HD.",
+      "description": "Phát thẳng nhạc quốc tế, US-UK & Pop chất lượng 320kbps AAC trọn bài từ CDN JioSaavn.",
       "homepage": "https://www.jiosaavn.com"
     },
     {
-      "key": "mf_kuwo_hifi",
-      "name": "KuWo Hi-Fi (320k Full)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "Open Source · KuWo",
-      "version": "1.0.1",
-      "file": "mf_kuwo_hifi.js",
-      "badges": [
-        "320k",
-        "C-Pop",
-        "Douyin Hot"
-      ],
-      "description": "Kho nhạc Hoa, Douyin Hot, V-Pop & US-UK chất lượng 320k trọn bài (đã lọc bỏ đoạn cắt ngắn).",
-      "homepage": "https://www.kuwo.cn"
-    },
-    {
       "key": "mf_bilibili_music",
-      "name": "Bilibili Audio (OST, Cover & V-Pop)",
+      "name": "Bilibili Audio (Direct M4A)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "lossless",
       "recommended": true,
-      "origin": "Open Source · Bilibili",
+      "origin": "Direct · Bilibili",
       "version": "1.0.1",
       "file": "mf_bilibili_music.js",
       "badges": [
         "Full M4A",
-        "Anime OST",
-        "Cover"
+        "Direct",
+        "Anime / C-Pop"
       ],
-      "description": "Âm thanh Full M4A trực tiếp từ Bilibili — lý tưởng cho Anime OST, J-Pop, C-Pop, K-Pop & nhạc Việt.",
+      "description": "Phát thẳng luồng DASH M4A từ Bilibili — mạnh cho Anime OST, J-Pop, C-Pop, K-Pop & cover V-Pop.",
       "homepage": "https://www.bilibili.com/audio/home"
     },
     {
       "key": "mf_hearthis_edm",
-      "name": "Hearthis.at 320k (Vinahouse & EDM)",
+      "name": "Hearthis.at 320k (Direct MP3)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "radio",
       "recommended": true,
-      "origin": "Open Source · Hearthis",
+      "origin": "Direct · Hearthis",
       "version": "1.0.0",
       "file": "mf_hearthis_edm.js",
       "badges": [
         "320k MP3",
-        "Vinahouse",
-        "DJ Mix"
+        "Direct",
+        "EDM / Remix"
       ],
-      "description": "Kho Vinahouse, Remix Việt, EDM & Deep House chất lượng 320kbps MP3 phát trực tiếp trọn bài.",
+      "description": "Phát thẳng Vinahouse, Remix Việt, EDM & Deep House 320kbps MP3 từ Hearthis.at.",
       "homepage": "https://hearthis.at"
     },
     {
+      "key": "audius",
+      "name": "Audius Hi-Fi 320k (Direct)",
+      "engine": "native",
+      "role": "audio",
+      "tab": "international",
+      "recommended": true,
+      "origin": "Direct · Audius",
+      "version": "1.0.0",
+      "badges": [
+        "320k MP3",
+        "Direct",
+        "Indie / EDM"
+      ],
+      "description": "Phát thẳng 320kbps MP3 trọn bài từ mạng Audius — không preview 30s, không quảng cáo.",
+      "homepage": "https://audius.co"
+    },
+    {
       "key": "mf_vn_radio",
-      "name": "Radio Việt Nam 24/7 (Bolero · VOV)",
+      "name": "Radio Việt Nam 24/7 (Direct Live)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "radio",
       "recommended": true,
-      "origin": "Open Source · RadioBrowser",
+      "origin": "Direct · RadioBrowser",
       "version": "1.0.0",
       "file": "mf_vn_radio.js",
       "badges": [
@@ -244,92 +128,8 @@
         "Bolero",
         "VOV VN"
       ],
-      "description": "Hơn 35 kênh phát thanh & nhạc sống Việt Nam 24/7 (Zing Bolero, VOV Giao Thông, Acoustic, Lofi & K-Pop).",
+      "description": "Phát thẳng hơn 35 kênh radio & nhạc sống Việt Nam 24/7 (VOV, Bolero, Acoustic, Lofi).",
       "homepage": "https://vov.vn"
-    },
-    {
-      "key": "audius",
-      "name": "Audius Hi-Fi 320k",
-      "engine": "native",
-      "role": "audio",
-      "tab": "international",
-      "recommended": true,
-      "origin": "Native · Audius",
-      "version": "1.0.0",
-      "badges": [
-        "320k MP3",
-        "Full Track",
-        "Indie/EDM"
-      ],
-      "description": "Mạng âm nhạc mã nguồn mở Audius — phát thẳng 320kbps MP3 trọn bài, không quảng cáo, không giới hạn 30s.",
-      "homepage": "https://audius.co"
-    },
-    {
-      "key": "netease-native",
-      "name": "NetEase Native (YRC Word-Sync)",
-      "engine": "native",
-      "role": "hybrid",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "Native · NetEase",
-      "version": "1.0.0",
-      "badges": [
-        "FLAC/320k",
-        "YRC Word-Sync"
-      ],
-      "description": "Trình phát NetEase tích hợp sẵn giải mã FLAC/320k trọn bài qua LX Hi-Fi và lời bài hát đồng bộ từng chữ YRC.",
-      "homepage": "https://music.163.com"
-    },
-    {
-      "key": "deezer",
-      "name": "Deezer Charts (Auto Full-Track)",
-      "engine": "native",
-      "role": "audio",
-      "tab": "international",
-      "recommended": false,
-      "origin": "Native · Deezer",
-      "version": "1.0.0",
-      "badges": [
-        "Charts",
-        "Auto 320k"
-      ],
-      "description": "Bảng xếp hạng Deezer quốc tế — tự động khớp bản đầy đủ 320k/FLAC qua bộ giải mã Meine Hi-Fi.",
-      "homepage": "https://www.deezer.com"
-    },
-    {
-      "key": "soundcloud",
-      "name": "SoundCloud Native",
-      "engine": "native",
-      "role": "audio",
-      "tab": "international",
-      "recommended": false,
-      "origin": "Native · SoundCloud",
-      "version": "1.0.0",
-      "badges": [
-        "Trending",
-        "HLS"
-      ],
-      "description": "Khám phá âm nhạc cộng đồng từ SoundCloud (ưu tiên dùng SoundCloud Full-Track phía trên để lọc sạch bản Go+ 30s).",
-      "homepage": "https://soundcloud.com"
-    },
-    {
-      "key": "lx_meine_hifi",
-      "name": "Meine Hi-Fi Resolver (FLAC · 320k)",
-      "engine": "lx",
-      "role": "resolver",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "Meine · Hi-Fi Resolver",
-      "version": "1.0.2",
-      "file": "lx_meine_hifi.js",
-      "badges": [
-        "FLAC",
-        "320k",
-        "No Preview",
-        "Multi-Engine"
-      ],
-      "description": "Bộ giải mã nhạc trọn bài chuẩn 4 cổng xác thực (SoundCloud Strict Full MP4/Progressive), loại bỏ hoàn toàn preview 30s và bản remix sai bài.",
-      "homepage": "https://music.163.com"
     }
   ]
 }
