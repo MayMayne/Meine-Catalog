@@ -507,20 +507,20 @@
     },
     {
       "key": "mf_lrc_ytmusic",
-      "name": "YouTube Music Lyrics (LyricFind / Musixmatch)",
+      "name": "YouTube Music Synced Lyrics (Word-Sync theo videoId)",
       "engine": "musicfree",
       "role": "lyrics",
       "tab": "lyrics",
-      "recommended": false,
-      "origin": "YouTube Music · LyricFind / Musixmatch",
-      "version": "1.0.1",
+      "recommended": true,
+      "origin": "YouTube Music · SimpMusic / LyricFind",
+      "version": "1.1.0",
       "file": "mf_lrc_ytmusic.js",
       "badges": [
-        "LyricFind",
-        "Musixmatch",
-        "Synced Only"
+        "Word-Sync",
+        "ELRC",
+        "Theo videoId"
       ],
-      "description": "Chỉ xuất LRC khi YouTube Music trả mốc thời gian cueRange thật (không trả text trơn, không tự đoán). Do Google ẩn cueRange khi chưa đăng nhập nên ưu tiên dùng LyricsPlus, BetterLyrics, LRC.red và LRCLIB.",
+      "description": "Lời đồng bộ từng chữ (ELRC) & từng dòng thật, tra trực tiếp theo đúng videoId của YouTube Music qua SimpMusic + fallback cueRange gốc của YouTube Music (không trả text trơn).",
       "homepage": "https://music.youtube.com"
     }
   ]
