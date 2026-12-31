@@ -2,7 +2,7 @@
 
 var axios = require("axios");
 
-var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var cachedClientId = null;
 
 function cleanText(s) {
@@ -16,20 +16,32 @@ function hdCover(url) {
 }
 
 async function getClientId() {
+  try {
+    if (typeof __nativeSoundCloudClientID === "function") {
+      var n = __nativeSoundCloudClientID();
+      if (n) { cachedClientId = String(n); return cachedClientId; }
+    }
+    if (typeof globalThis !== "undefined" && globalThis.__scClientId) {
+      cachedClientId = String(globalThis.__scClientId);
+      return cachedClientId;
+    }
+  } catch (e) {}
   if (cachedClientId) return cachedClientId;
-  var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 7000 });
-  var scripts = String(htmlRes.data || "").match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[^"']+\.js/g) || [];
-  var tail = scripts.slice(-5).reverse();
-  for (var i = 0; i < tail.length; i++) {
-    try {
-      var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 6000 });
-      var m = String(jsRes.data || "").match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{24,40})["']/);
-      if (m && m[1]) {
-        cachedClientId = m[1];
-        return cachedClientId;
-      }
-    } catch (e) {}
-  }
+  try {
+    var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 5500 });
+    var scripts = String(htmlRes.data || "").match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[^"']+\.js/g) || [];
+    var tail = scripts.slice(-5).reverse();
+    for (var i = 0; i < tail.length; i++) {
+      try {
+        var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 4500 });
+        var m = String(jsRes.data || "").match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{24,40})["']/);
+        if (m && m[1]) {
+          cachedClientId = m[1];
+          return cachedClientId;
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
   return null;
 }
 

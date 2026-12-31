@@ -192,18 +192,7 @@ module.exports = {
     } catch (e) { return []; }
   }
   async function resolveWyAudio(wyId) {
-    if (!wyId) return null;
-    for (var q of ["320k", "128k"]) {
-      try {
-        var kr = await axiosRef.get("https://yy.kxwa.top/lx/api/", { params: { source: "wy", id: String(wyId), quality: q }, headers: { "User-Agent": UA }, timeout: 6000 });
-        var kd = kr.data;
-        if (typeof kd === "string") { try { kd = JSON.parse(kd.trim()); } catch (e) {} }
-        if (kd && Number(kd.code) === 200 && kd.url && /^https?:\/\//i.test(String(kd.url))) {
-          return { url: String(kd.url), headers: { "User-Agent": UA } };
-        }
-      } catch (e) {}
-    }
-    // Skipped defunct NetEase redirector fallback
+    // Removed dead yy.kxwa.top proxy & defunct NetEase redirector fallback
     return null;
   }
   if (typeof origSearch === "function") {
@@ -221,23 +210,11 @@ module.exports = {
     };
   }
   mod.getMediaSource = async function (musicItem, quality) {
-    if (musicItem && musicItem._neFallbackId) {
-      var u0 = await resolveWyAudio(musicItem._neFallbackId);
-      if (u0) return u0;
-    }
     if (typeof origGetMedia === "function") {
       try {
         var r = await origGetMedia(musicItem, quality);
         if (r && r.url && /^https?:\/\//i.test(String(r.url))) return r;
       } catch (e) {}
-    }
-    if (musicItem && (musicItem.title || musicItem.name)) {
-      var q = String(musicItem.title || musicItem.name || "") + " " + String(musicItem.artist || "");
-      var fb = await searchNetEaseFallback(q);
-      if (fb.length && fb[0]._neFallbackId) {
-        var u1 = await resolveWyAudio(fb[0]._neFallbackId);
-        if (u1) return u1;
-      }
     }
     return null;
   };

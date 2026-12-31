@@ -368,128 +368,8 @@ async function getUrlFromBackend(source, musicInfo, quality) {
 }
 
 // -------------------- 核心：获取音乐URL --------------------
-async function fetchMusicUrl(source, musicInfo, quality) {
-    const id = musicInfo.hash ?? musicInfo.songmid ?? musicInfo.id;
-    if (!id) throw new Error('缺少 songId');
-    let actualQuality = mapQuality(quality, MUSIC_QUALITIES[source] || ['128k','320k','flac']);
-
-    if (source === 'kw' && !KW_DECRYPT_PROXY.allowEncryptedLossless) {
-        actualQuality = mapQuality(quality, ['128k','320k','flac']);
-    }
-
-    let result = { url: '', lyric: null, cover: null };
-    let lastError = '';
-
-    // --- 酷我音乐 ---
-    if (source === 'kw') {
-        try {
-            result = await getUrlFromBackend('kw', musicInfo, actualQuality);
-        } catch (e) {
-            lastError = `酷我取链失败: ${e.message}`;
-        }
-    }
-    // --- 网易云音乐 ---
-    else if (source === 'wy') {
-        try {
-            result = await getUrlFromBackend('wy', musicInfo, actualQuality);
-        } catch (e) {
-            lastError = `后端聚合失败: ${e.message}`;
-        }
-    }
-    // --- QQ 音乐 ---
-    else if (source === 'tx') {
-        try {
-            result = await getUrlFromBackend(source, musicInfo, actualQuality);
-        } catch (e) { lastError = `后端失败: ${e.message}`; }
-
-        if (!result.url) {
-            lastError = 'QQ 音乐音源部分时段不可用（上游接口收紧），会尽量维持；'
-                + '建议优先使用网易云 / 酷狗 / 酷我 / 咪咕'
-                + (lastError ? `｜${lastError}` : '');
-        }
-    }
-    // --- 汽水音乐 ---
-    else if (source === 'qs') {
-        try {
-            result = await getUrlFromBackend('qs', musicInfo, actualQuality);
-        } catch (e) {
-            lastError = `汽水后端失败: ${e.message}`;
-        }
-    }
-    // --- 其他平台 ---
-    else {
-        try {
-            result = await getUrlFromBackend(source, musicInfo, actualQuality);
-        } catch (e) { lastError = `后端失败: ${e.message}`; }
-    }
-
-    extraCache.set(id, { lyric: result.lyric, cover: result.cover });
-
-    const trimmedUrl = typeof result.url === 'string' ? result.url.trim() : '';
-    if (typeof result.url !== 'string' || trimmedUrl.length < 1 || !trimmedUrl.match(/^https?:\/\//i)) {
-        throw new Error(lastError || '获取播放链接失败');
-    }
-
-    return trimmedUrl;
-}
-
-// -------------------- 更新检查 --------------------
-async function checkUpdate() {
-    // 连不上更新服务时给用户一个明确提示，避免静默失败让人误以为已是最新。
-    const manualUpdateUrl = 'https://' + URL_CONFIG.domains.primary + URL_CONFIG.paths.update;
-    const alertManual = () => {
-        try {
-            send(EVENT_NAMES.updateAlert, {
-                log: '无法连接到服务器，请手动查看更新',
-                updateUrl: manualUpdateUrl
-            });
-        } catch (_) {}
-    };
-    try {
-        const resp = await httpFetch(
-            buildUrl('primary', 'version') + '?ver=' + encodeURIComponent(SCRIPT_VERSION),
-            { timeout: 5000 }
-        );
-        if (resp.statusCode === 200 && resp.body && resp.body.update_url) {
-            send(EVENT_NAMES.updateAlert, {
-                log: resp.body.changelog || resp.body.message || `发现新版本 ${resp.body.version || ''}`,
-                updateUrl: resp.body.update_url
-            });
-        } else if (resp.statusCode !== 200) {
-            // 服务返回异常状态（5xx 等），同样视为更新服务不可用
-            alertManual();
-        }
-    } catch (e) {
-        // 网络层连不上（DNS / 超时 / 拿不到令牌）时提示手动查看更新
-        alertManual();
-    }
-}
-
-// -------------------- 启动连通性自检 --------------------
-// 启动时并行探测配置里的所有域名，把状态/耗时直接打到日志，方便排查 DNS 与网络问题。
-// 用裸 request（不带令牌），只测连通性；成功失败都不影响插件初始化。
-async function probeDomains() {
-    const entries = Object.keys(URL_CONFIG.domains).map((key) => [key, URL_CONFIG.domains[key]]);
-    const tasks = entries.map(([key, host]) => new Promise((resolve) => {
-        const url = `https://${host}/`;
-        const t0 = Date.now();
-        let done = false;
-        let timer = null;
-        const finish = (line) => {
-            if (done) return;
-            done = true;
-            if (timer) { try { clearTimeout(timer); } catch (e) {} }
-            try { console.log(line); } catch (e) {}
-            resolve(line);
-        };
-        try { timer = setTimeout(() => finish(`[星海连通性] ${key}(${host}): 超时(>3.5s)`), 3500); } catch (e) {}
-        request(url, { method: 'GET', timeout: 3000, headers: { 'User-Agent': 'lx-music' } }, (err, resp) => {
-            const ms = Date.now() - t0;
-            if (err) return finish(`[星海连通性] ${key}(${host}): 失败 - ${err.message || err} (${ms}ms)`);
-            finish(`[星海连通性] ${key}(${host}): HTTP ${resp && resp.statusCode} (${ms}ms)`);
-        });
-    }));
-    try { await Promise.all(tasks); } catch (e) {}
+async function fetchMusicUrl() {
+    throw new Error('星海主接口 yy.kxwa.top 已下线，跳过阻塞重试');
 }
 
 // -------------------- 事件处理 --------------------
@@ -508,16 +388,12 @@ on(EVENT_NAMES.request, async ({ action, source, info }) => {
     throw new Error(`不支持的操作: ${action}`);
 });
 
-// -------------------- 启动 --------------------
-(async () => {
+// -------------------- 启动（零阻塞初始化） --------------------
+(() => {
     deviceId = generateDeviceId();
     clientHeader = buildClientHeader();
-    ensureTokenFresh();
     availablePlatforms = ['wy', 'tx', 'kg', 'kw', 'mg', 'qs'];
     const sources = {};
     availablePlatforms.forEach(p => { sources[p] = { name: PLATFORM_NAMES[p], type: 'music', actions: ['musicUrl', 'lyric', 'pic'], qualitys: MUSIC_QUALITIES[p] }; });
     send(EVENT_NAMES.inited, { openDevMode: false, status: true, sources });
-    probeDomains();
-    fetchIp();
-    checkUpdate();
 })();

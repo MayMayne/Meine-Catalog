@@ -3,9 +3,11 @@
 var axios = require("axios");
 
 var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var MIN_FULL_BYTES = 1200000;
 var cachedSCClientId = null;
+var ARTIST_NOISE_RE = /\b(?:official|topic|vevo|entertainment|channel|music|records|labels)\b/gi;
+var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|sped\s+up|speed\s+up|mashup|mash\s+up|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb)(?=$|\s)/g;
 
 function cleanText(s) {
   return String(s || "")
@@ -24,9 +26,173 @@ function normText(s) {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, " ")
+    .replace(/[đĐ]/g, "d")
+    .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]+/g, " ")
     .trim();
+}
+
+function tokenizeTrackWords(s) {
+  var f = normText(s);
+  if (!f) return [];
+  return f.match(/[a-z0-9\u0400-\u04ff]+|[\u4e00-\u9fff]|[\u3040-\u30ff]+|[\uac00-\ud7af]+/g) || [];
+}
+
+function tokenSetF1(toksA, toksB) {
+  if (!toksA.length || !toksB.length) return 0;
+  var mapA = {}, mapB = {}, sizeA = 0, sizeB = 0, inter = 0, i;
+  for (i = 0; i < toksA.length; i++) { if (!mapA[toksA[i]]) { mapA[toksA[i]] = 1; sizeA++; } }
+  for (i = 0; i < toksB.length; i++) { if (!mapB[toksB[i]]) { mapB[toksB[i]] = 1; sizeB++; } }
+  for (var k in mapA) { if (mapB[k]) inter++; }
+  return (2 * inter) / (sizeA + sizeB);
+}
+
+function stripArtistNoise(raw) {
+  var s = String(raw || "")
+    .replace(/\s*-\s*topic$/i, "")
+    .replace(/([a-z0-9])vevo$/i, "$1")
+    .replace(ARTIST_NOISE_RE, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/^(?:unknown(?:\s+artist)?|various(?:\s+artists)?|topic|official|vevo|entertainment|records|labels|channel|youtube(?:\s+music)?|soundcloud|music|n\/a|none|null|undefined)$/i.test(s)) return "";
+  return s;
+}
+
+function splitArtistSegs(raw) {
+  var cleaned = String(raw || "").replace(/&amp;/gi, "&").replace(/\s*(?:\bfeat\.?|\bft\.?|\bfeaturing|\bwith)\s+/gi, ",");
+  var parts = cleaned.split(/[,&/;+|×]|\s+x\s+/i);
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var s = stripArtistNoise(parts[i]);
+    if (!s) continue;
+    var pm = /^([^(]+)\(([^)]+)\)\s*$/.exec(s);
+    if (pm) {
+      var b = stripArtistNoise(pm[1]);
+      var inn = stripArtistNoise(pm[2]);
+      if (b) out.push(b);
+      if (inn) out.push(inn);
+    } else {
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+function computeArtistOverlap(wantArtist, candArtist) {
+  var tSegs = splitArtistSegs(wantArtist);
+  if (!tSegs.length) return { required: false, overlap: 1.0 };
+  var cSegs = splitArtistSegs(candArtist);
+  if (!cSegs.length) return { required: true, overlap: 0.0 };
+  var best = 0;
+  for (var i = 0; i < tSegs.length; i++) {
+    var tToks = tokenizeTrackWords(tSegs[i]);
+    if (!tToks.length) continue;
+    var tComp = tToks.join("");
+    for (var j = 0; j < cSegs.length; j++) {
+      var cToks = tokenizeTrackWords(cSegs[j]);
+      if (!cToks.length) continue;
+      if (tComp.length >= 4 && tComp === cToks.join("")) return { required: true, overlap: 1.0 };
+      var f1 = tokenSetF1(tToks, cToks);
+      if (f1 > best) best = f1;
+    }
+  }
+  var fullF1 = tokenSetF1(tokenizeTrackWords(tSegs.join(" ")), tokenizeTrackWords(cSegs.join(" ")));
+  if (fullF1 > best) best = fullF1;
+  return { required: true, overlap: best };
+}
+
+function extractVariantSet(rawTitle) {
+  var f = normText(rawTitle);
+  var tags = {};
+  if (!f) return tags;
+  UNWANTED_VARIANT_RE.lastIndex = 0;
+  var m;
+  while ((m = UNWANTED_VARIANT_RE.exec(f)) !== null) {
+    var norm = m[1].replace(/\s+/g, " ");
+    if (norm === "lo fi") norm = "lofi";
+    else if (norm === "speed up") norm = "sped up";
+    else if (norm === "mash up") norm = "mashup";
+    else if (norm === "offvocal") norm = "off vocal";
+    tags[norm] = true;
+  }
+  return tags;
+}
+
+function stripTitleMeta(raw) {
+  return cleanText(raw)
+    .replace(/\s*[\(\[](?:official\s*(?:music\s*)?(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|hd|4k|320\s*kbps|lossless|flac|mv|audio)[^\)\]]*[\)\]]/gi, "")
+    .replace(/\s*[\(\[](?:feat\.?|ft\.?|featuring|with|prod\.?\s*by)\b[^\)\]]*[\)\]]/gi, "")
+    .replace(/\s*[\(\[](?:explicit|clean|original|album|single|standard|deluxe|bonus|remaster(?:ed)?)(?:\s+(?:ver\.?|version|edition|\d{4}))?[^\)\]]*[\)\]]/gi, "")
+    .replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.+$/i, "")
+    .replace(/\s*\|\s*(?:official|mv|lyric|audio).*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function computeTitleF1(wantTitle, candTitle, wantArtist) {
+  var tToks = tokenizeTrackWords(stripTitleMeta(wantTitle));
+  var cClean = stripTitleMeta(candTitle);
+  var cToks = tokenizeTrackWords(cClean);
+  if (!tToks.length || !cToks.length) return 0;
+  function evalPair(a, b) {
+    if (!a.length || !b.length) return 0;
+    var ac = a.join(""), bc = b.join("");
+    if (ac.length >= 4 && ac === bc) return 1.0;
+    var f1 = tokenSetF1(a, b);
+    if (a.length >= 2 && b.length > a.length) {
+      if ((" " + b.join(" ") + " ").indexOf(" " + a.join(" ") + " ") < 0) f1 *= 0.72;
+    }
+    return f1;
+  }
+  var best = evalPair(tToks, cToks);
+  if (wantArtist) {
+    var parts = cClean.split(/\s+[-–—]\s+/);
+    if (parts.length === 2) {
+      if (computeArtistOverlap(wantArtist, parts[0]).overlap >= 0.6) {
+        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1])));
+      } else if (computeArtistOverlap(wantArtist, parts[1]).overlap >= 0.6) {
+        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0])));
+      }
+    }
+  }
+  return best;
+}
+
+function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, candArtist, candDur) {
+  if (!wantTitle || !candTitle) return { ok: false, score: 0 };
+  var wTags = extractVariantSet(wantTitle);
+  var cTags = extractVariantSet(candTitle);
+  for (var tag in cTags) {
+    if (!wTags[tag]) return { ok: false, score: 0 };
+  }
+  var titleF1 = computeTitleF1(wantTitle, candTitle, wantArtist);
+  if (titleF1 < 0.72) return { ok: false, score: 0 };
+  var artCheck = computeArtistOverlap(wantArtist, candArtist);
+  var effectiveArtistOverlap = artCheck.overlap;
+  if (artCheck.required && effectiveArtistOverlap < 0.6) {
+    var titleParts = stripTitleMeta(candTitle).split(/\s+[-–—]\s+/);
+    if (titleParts.length === 2) {
+      var leftArt = computeArtistOverlap(wantArtist, titleParts[0]).overlap;
+      var rightArt = computeArtistOverlap(wantArtist, titleParts[1]).overlap;
+      var bestSide = Math.max(leftArt, rightArt);
+      if (bestSide >= 0.6) {
+        var otherTitle = leftArt >= rightArt ? titleParts[1] : titleParts[0];
+        if (computeTitleF1(wantTitle, otherTitle, "") >= 0.72) {
+          effectiveArtistOverlap = bestSide;
+        }
+      }
+    }
+  }
+  if (artCheck.required && effectiveArtistOverlap < 0.6) return { ok: false, score: 0 };
+  var cDur = Number(candDur || 0);
+  var tDur = Number(targetDur || 0);
+  if (cDur > 0 && cDur < 45) return { ok: false, score: 0 };
+  if (tDur > 15 && cDur > 0 && Math.abs(cDur - tDur) > 12) return { ok: false, score: 0 };
+  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effectiveArtistOverlap * 30) : 12);
+  if (tDur > 15 && cDur > 0) {
+    var diff = Math.abs(cDur - tDur);
+    score += diff <= 4 ? 24 : Math.max(0, 16 - diff);
+  }
+  return { ok: true, score: score };
 }
 
 function upgradeZingCover(url) {
@@ -58,15 +224,28 @@ function upgradeSCCover(url) {
 }
 
 async function getSCClientId() {
+  try {
+    if (typeof __nativeSoundCloudClientID === "function") {
+      var n = __nativeSoundCloudClientID();
+      if (n) {
+        cachedSCClientId = String(n);
+        return cachedSCClientId;
+      }
+    }
+    if (typeof globalThis !== "undefined" && globalThis.__scClientId) {
+      cachedSCClientId = String(globalThis.__scClientId);
+      return cachedSCClientId;
+    }
+  } catch (e) {}
   if (cachedSCClientId) return cachedSCClientId;
   try {
-    var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 6500 });
+    var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 5500 });
     var html = String(htmlRes.data || "");
     var scripts = html.match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[^"']+\.js/g) || [];
     var tail = scripts.slice(-4).reverse();
     for (var i = 0; i < tail.length; i++) {
       try {
-        var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 5500 });
+        var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 4500 });
         var m = String(jsRes.data || "").match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{24,40})["']/);
         if (m && m[1]) {
           cachedSCClientId = m[1];
@@ -109,31 +288,6 @@ async function searchNetEaseSongs(query, limit) {
   }
 }
 
-async function resolveNetEaseFullURL(wyId, quality) {
-  if (!wyId) return null;
-  var preferLossless = quality === "super" || quality === "flac" || quality === "lossless";
-
-  // 1) KXWA Hi-Fi API (JSON -> Direct NetEase CDN FLAC / 320k MP3)
-  var kQuals = preferLossless ? ["flac", "320k"] : ["320k", "128k"];
-  for (var i = 0; i < kQuals.length; i++) {
-    try {
-      var kr = await axios.get("https://yy.kxwa.top/lx/api/", {
-        params: { source: "wy", id: String(wyId), quality: kQuals[i] },
-        headers: { "User-Agent": UA },
-        timeout: 6500
-      });
-      var kd = kr.data;
-      if (typeof kd === "string") { try { kd = JSON.parse(kd); } catch (e) {} }
-      if (kd && Number(kd.code) === 200 && kd.url && verifyAudioSize(String(kd.url))) {
-        return { url: String(kd.url), headers: { "User-Agent": UA } };
-      }
-    } catch (e) {}
-  }
-    // Skipped defunct NetEase redirector fallback
-
-  return null;
-}
-
 function verifyAudioSize(url) {
   var u = String(url || "").trim();
   if (!u || !/^https?:\/\//i.test(u) || u.indexOf("/preview/") >= 0) return false;
@@ -148,16 +302,12 @@ async function resolveSoundCloudStrictFull(title, artist, targetDur) {
   if (fullQ) queries.push(fullQ);
   if (title && cleanText(title) !== fullQ) queries.push(cleanText(title));
 
-  var nTitle = normText(title);
-  var nArtist = normText(artist);
-  var wantRemix = /remix|cover|karaoke|sped up|slowed|mix|lofi|live|acoustic/.test(normText(fullQ));
-
   for (var qi = 0; qi < queries.length; qi++) {
     try {
       var res = await axios.get("https://api-v2.soundcloud.com/search/tracks", {
         params: { q: queries[qi], limit: 14, client_id: cid },
         headers: { "User-Agent": DESKTOP_UA },
-        timeout: 7000
+        timeout: 6500
       });
       var col = (res.data && Array.isArray(res.data.collection)) ? res.data.collection : [];
       var best = null;
@@ -167,7 +317,7 @@ async function resolveSoundCloudStrictFull(title, artist, targetDur) {
         var tr = col[i];
         if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") continue;
         var durSec = Math.round(Number(tr.duration || 0) / 1000);
-        if (durSec < 60) continue; // Strictly reject 30s previews / short clips
+        if (durSec < 45 || durSec > 900) continue;
 
         var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
         var pick = null;
@@ -181,45 +331,27 @@ async function resolveSoundCloudStrictFull(title, artist, targetDur) {
         }
         if (!pick) continue;
 
-        var tNorm = normText(tr.title);
-        var uNorm = normText((tr.user && tr.user.username) || "");
-        var score = 0;
-        if (tNorm === nTitle) score += 70;
-        else if (nTitle && tNorm.indexOf(nTitle) >= 0) score += 45;
-        else if (nTitle) {
-          var words = nTitle.split(" ").filter(function (w) { return w.length >= 2; });
-          var hits = 0;
-          for (var wi = 0; wi < words.length; wi++) if (tNorm.indexOf(words[wi]) >= 0) hits++;
-          if (words.length > 0) score += Math.round((hits / words.length) * 35);
-        }
-        if (nArtist) {
-          var firstArtist = nArtist.split(",")[0].trim();
-          if (firstArtist && (tNorm.indexOf(firstArtist) >= 0 || uNorm.indexOf(firstArtist) >= 0)) score += 30;
-        }
-        if (!wantRemix && /\b(karaoke|beat|instrumental|sped up|slowed|nightcore|8d|1 hour|nonstop|mashup|megamix|dj mix|cover|piano version)\b/.test(tNorm)) {
-          score -= 50;
-        }
-        if (targetDur > 0) {
-          var diff = Math.abs(durSec - targetDur);
-          if (diff <= 12) score += 40;
-          else if (diff <= 25) score += 20;
-          else if (durSec > targetDur * 1.55) score -= 75;
-          else if (diff > 55) score -= 35;
-        } else if (durSec > 480) {
-          score -= 40;
-        }
+        var check = verifyTrackIdentity4Gate(
+          title,
+          artist,
+          targetDur,
+          tr.title || "",
+          (tr.user && tr.user.username) || "",
+          durSec
+        );
+        if (!check.ok) continue;
 
-        if (score > bestScore) {
-          bestScore = score;
+        if (check.score > bestScore) {
+          bestScore = check.score;
           best = pick;
         }
       }
 
-      if (best && bestScore >= 10) {
+      if (best && bestScore >= 60) {
         var sep = best.url.indexOf("?") >= 0 ? "&" : "?";
         var sr = await axios.get(best.url + sep + "client_id=" + encodeURIComponent(cid), {
           headers: { "User-Agent": DESKTOP_UA },
-          timeout: 6500
+          timeout: 6000
         });
         if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
           return { url: String(sr.data.url), headers: { "User-Agent": DESKTOP_UA } };
@@ -227,47 +359,6 @@ async function resolveSoundCloudStrictFull(title, artist, targetDur) {
       }
     } catch (e) {}
   }
-  return null;
-}
-
-async function resolveBilibiliFullM4A(title, artist) {
-  var q = cleanText((title || "") + " " + (artist || ""));
-  if (!q) return null;
-  try {
-    var sr = await axios.get("https://api.bilibili.com/x/web-interface/search/type", {
-      params: { search_type: "video", keyword: q, page: 1 },
-      headers: { "User-Agent": DESKTOP_UA, "Referer": "https://www.bilibili.com/", "Cookie": "buvid3=meine-vpop-1" },
-      timeout: 6500
-    });
-    var list = (sr.data && sr.data.data && Array.isArray(sr.data.data.result)) ? sr.data.data.result : [];
-    for (var i = 0; i < Math.min(list.length, 4); i++) {
-      var bvid = list[i].bvid;
-      if (!bvid) continue;
-      var vr = await axios.get("https://api.bilibili.com/x/web-interface/view", {
-        params: { bvid: bvid },
-        headers: { "User-Agent": DESKTOP_UA, "Referer": "https://www.bilibili.com/" },
-        timeout: 5500
-      });
-      var cid = vr.data && vr.data.data && vr.data.data.cid;
-      if (!cid) continue;
-      var pr = await axios.get("https://api.bilibili.com/x/player/playurl", {
-        params: { bvid: bvid, cid: cid, fnval: 16, fnver: 0, fourk: 0 },
-        headers: { "User-Agent": DESKTOP_UA, "Referer": "https://www.bilibili.com/" },
-        timeout: 6000
-      });
-      var audios = pr.data && pr.data.data && pr.data.data.dash && Array.isArray(pr.data.data.dash.audio) ? pr.data.data.dash.audio : [];
-      if (audios.length > 0) {
-        audios.sort(function (a, b) { return (b.bandwidth || 0) - (a.bandwidth || 0); });
-        var au = audios[0].baseUrl || audios[0].base_url;
-        if (au && String(au).indexOf("http") === 0) {
-          return {
-            url: String(au),
-            headers: { "Referer": "https://www.bilibili.com/", "User-Agent": DESKTOP_UA }
-          };
-        }
-      }
-    }
-  } catch (e) {}
   return null;
 }
 
@@ -493,7 +584,7 @@ module.exports = {
     };
   },
 
-  getMediaSource: async function (musicItem, quality) {
+  getMediaSource: async function (musicItem) {
     if (!musicItem) return null;
     var title = cleanText(musicItem.title || "");
     var artist = cleanText(musicItem.artist || "");
@@ -507,7 +598,7 @@ module.exports = {
           var sep = musicItem._scTranscode.indexOf("?") >= 0 ? "&" : "?";
           var sr = await axios.get(musicItem._scTranscode + sep + "client_id=" + encodeURIComponent(cid), {
             headers: { "User-Agent": DESKTOP_UA },
-            timeout: 6500
+            timeout: 6000
           });
           if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
             return { url: String(sr.data.url), headers: { "User-Agent": DESKTOP_UA } };
@@ -516,52 +607,9 @@ module.exports = {
       }
     }
 
-    // Fast path 2: Known NetEase ID -> KXWA/Bileizhen 320k/FLAC
-    var wyId = musicItem._wyId || (String(musicItem.id || "").indexOf("wy_") === 0 ? String(musicItem.id).slice(3) : "");
-    if (wyId) {
-      var directNe = await resolveNetEaseFullURL(wyId, quality);
-      if (directNe) return directNe;
-    }
-
-    // Waterfall 1: Match on NetEase -> KXWA / Bileizhen 320k/FLAC (best audio quality)
-    var q = cleanText(title + " " + artist);
-    var neList = await searchNetEaseSongs(q, 6);
-    var nTitle = normText(title);
-    var nArtist = normText(artist).split(",")[0].trim();
-    var matchedWy = null;
-    var bestNeScore = -999;
-    for (var i = 0; i < neList.length; i++) {
-      var s = neList[i];
-      var st = normText(s.name);
-      var sa = normText((s.artists || []).map(function (a) { return a.name; }).join(" "));
-      var sdur = Math.round(Number(s.duration || 0) / 1000);
-      var sc = 0;
-      if (st === nTitle) sc += 60;
-      else if (st.indexOf(nTitle) >= 0 || nTitle.indexOf(st) >= 0) sc += 35;
-      if (nArtist && (sa.indexOf(nArtist) >= 0 || nArtist.indexOf(sa) >= 0)) sc += 30;
-      if (dur > 0 && sdur > 0) {
-        var diff = Math.abs(sdur - dur);
-        if (diff <= 10) sc += 30;
-        else if (diff <= 25) sc += 12;
-        else if (diff > 55) sc -= 50;
-      }
-      if (sc > bestNeScore) {
-        bestNeScore = sc;
-        matchedWy = s;
-      }
-    }
-    if (matchedWy && bestNeScore >= 35) {
-      var neResolved = await resolveNetEaseFullURL(String(matchedWy.id), quality);
-      if (neResolved) return neResolved;
-    }
-
-    // Waterfall 2: SoundCloud STRICT FULL-TRACK (100% hit rate for V-Pop & ZingChart)
+    // Strict 4-gate SoundCloud Full-Track resolver (defunct yy.kxwa.top & blind Bilibili list[0] removed)
     var scResolved = await resolveSoundCloudStrictFull(title, artist, dur);
     if (scResolved) return scResolved;
-
-    // Waterfall 3: Bilibili Full M4A
-    var biliResolved = await resolveBilibiliFullM4A(title, artist);
-    if (biliResolved) return biliResolved;
 
     return null;
   },
