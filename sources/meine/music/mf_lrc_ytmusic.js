@@ -170,16 +170,9 @@ async function fetchLyricsForVideoId(videoId) {
           .join("\n")
           .trim();
         if (lrc) return { rawLrc: lrc, source: timed.source || "YouTube Music (LyricFind / Musixmatch)" };
-      } else {
-        const plain = timed.lines.map((l) => String(l.lyricLine || "").trim()).filter(Boolean).join("\n");
-        if (plain.length > 20) return { rawLrc: plain, source: timed.source || "YouTube Music (LyricFind / Musixmatch)" };
       }
     }
-
-    const shelf = extractPlainShelf(br.data);
-    if (shelf && shelf.text) {
-      return { rawLrc: shelf.text, source: shelf.source || "YouTube Music (LyricFind / Musixmatch)" };
-    }
+    // Anonymous YouTube Music requests often strip `cueRange` timestamps; never return untimed plain text or guess timestamps.
   } catch {}
   return null;
 }

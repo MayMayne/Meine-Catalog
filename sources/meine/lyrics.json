@@ -511,16 +511,16 @@
       "engine": "musicfree",
       "role": "lyrics",
       "tab": "lyrics",
-      "recommended": true,
+      "recommended": false,
       "origin": "YouTube Music · LyricFind / Musixmatch",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_lrc_ytmusic.js",
       "badges": [
         "LyricFind",
         "Musixmatch",
-        "Native YTM"
+        "Synced Only"
       ],
-      "description": "Lời bài hát gốc trực tiếp từ YouTube Music InnerTube (nguồn LyricFind / Musixmatch); tự xuất LRC khi YouTube trả về mốc thời gian.",
+      "description": "Chỉ xuất LRC khi YouTube Music trả mốc thời gian cueRange thật (không trả text trơn, không tự đoán). Do Google ẩn cueRange khi chưa đăng nhập nên ưu tiên dùng LyricsPlus, BetterLyrics, LRC.red và LRCLIB.",
       "homepage": "https://music.youtube.com"
     }
   ]
