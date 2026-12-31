@@ -199,16 +199,16 @@
       "engine": "musicfree",
       "role": "audio",
       "tab": "lossless",
-      "recommended": false,
+      "recommended": true,
       "origin": "Open Source · Bilibili",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_bilibili_music.js",
       "badges": [
         "Full M4A",
         "Anime OST",
         "Cover"
       ],
-      "description": "Âm thanh Full M4A trực tiếp từ Bilibili — lý tưởng cho Anime OST, bản Cover Acoustic, Piano & nhạc Việt.",
+      "description": "Âm thanh Full M4A trực tiếp từ Bilibili — lý tưởng cho Anime OST, J-Pop, C-Pop, K-Pop & nhạc Việt.",
       "homepage": "https://www.bilibili.com/audio/home"
     },
     {
@@ -313,108 +313,6 @@
       "homepage": "https://soundcloud.com"
     },
     {
-      "key": "mf_joox",
-      "name": "JOOX Music (Châu Á)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "international",
-      "recommended": false,
-      "origin": "MusicFree · JOOX",
-      "version": "1.0.0",
-      "file": "mf_joox.js",
-      "badges": [
-        "Châu Á",
-        "Full MP3"
-      ],
-      "description": "Kho nhạc châu Á, K-Pop, C-Pop & quốc tế phát trực tiếp bản MP3 đầy đủ từ JOOX.",
-      "homepage": "https://www.joox.com"
-    },
-    {
-      "key": "mf_qq",
-      "name": "QQ Music (C-Pop & OST)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "lossless",
-      "recommended": false,
-      "origin": "MusicFree · QQ",
-      "version": "1.0.0",
-      "file": "mf_qq.js",
-      "badges": [
-        "C-Pop",
-        "OST"
-      ],
-      "description": "Kho nhạc Hoa ngữ, nhạc phim Trung Quốc & Pop từ QQ Music.",
-      "homepage": "https://y.qq.com"
-    },
-    {
-      "key": "mf_cctv",
-      "name": "CCTV Music Live (HLS)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "radio",
-      "recommended": false,
-      "origin": "MusicFree · CCTV",
-      "version": "1.0.0",
-      "file": "mf_cctv.js",
-      "badges": [
-        "Live HLS",
-        "Sân Khấu"
-      ],
-      "description": "Các màn trình diễn sân khấu & bảng xếp hạng âm nhạc phát trực tiếp chuẩn HLS.",
-      "homepage": "https://music.cctv.com"
-    },
-    {
-      "key": "mf_djcsj",
-      "name": "DJ Club & Nonstop (Vina/Club)",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "radio",
-      "recommended": false,
-      "origin": "MusicFree · DJ",
-      "version": "1.0.0",
-      "file": "mf_djcsj.js",
-      "badges": [
-        "DJ Mix",
-        "Full Set"
-      ],
-      "description": "Kho nhạc DJ, Vina Bounce & Club Mix trọn set chất lượng cao.",
-      "homepage": "https://www.djcsj.com"
-    },
-    {
-      "key": "mf_meilidj",
-      "name": "MeiLi DJ Club Mix",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "radio",
-      "recommended": false,
-      "origin": "MusicFree · DJ",
-      "version": "1.0.0",
-      "file": "mf_meilidj.js",
-      "badges": [
-        "DJ Mix",
-        "MP3"
-      ],
-      "description": "Tuyển tập DJ Club & remix sôi động trọn bài.",
-      "homepage": "https://www.meilidj.com"
-    },
-    {
-      "key": "mf_spacedj",
-      "name": "Space DJ Electronic",
-      "engine": "musicfree",
-      "role": "hybrid",
-      "tab": "radio",
-      "recommended": false,
-      "origin": "MusicFree · DJ",
-      "version": "1.0.0",
-      "file": "mf_spacedj.js",
-      "badges": [
-        "EDM",
-        "Full MP3"
-      ],
-      "description": "Nhạc điện tử EDM & remix tốc độ cao từ Space DJ.",
-      "homepage": "https://www.spacedj.cn"
-    },
-    {
       "key": "lx_meine_hifi",
       "name": "Meine Hi-Fi Resolver (FLAC · 320k)",
       "engine": "lx",
@@ -422,7 +320,7 @@
       "tab": "lossless",
       "recommended": true,
       "origin": "Meine · Hi-Fi Resolver",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "file": "lx_meine_hifi.js",
       "badges": [
         "FLAC",

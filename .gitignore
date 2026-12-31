@@ -1,0 +1,8 @@
+# Private Vault keys, sealed blobs, local Firebase config, large mirrored audio/sources, and runtime artifacts
+vault/
+sources/bgm/
+sources/mirror/
+.firebaserc
+node_modules/
+.DS_Store
+*.log
