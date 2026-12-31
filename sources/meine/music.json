@@ -4,7 +4,7 @@
   "name": "Meine Nhạc (BXH Apple Music · Spotify · V-Pop Hot)",
   "description": "Kho nguồn nhạc thuần túy (lời bài hát được tự động ghép qua API trong trình phát) — ưu tiên trang chủ theo BXH Apple Music Top 50 VN, Spotify Top 50 VN & Global, ZingChart Top 100 · Hi-Fi 320k/FLAC trọn bài.",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
-  "verifiedAt": "2026-12-14",
+  "verifiedAt": "2026-12-31",
   "plugins": [
     {
       "key": "apple_music_vn",
@@ -14,7 +14,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · Apple Music",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "file": "mf_apple_music.js",
       "badges": [
         "Apple Top 50 VN",
@@ -33,7 +33,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · Spotify Charts",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "file": "mf_spotify.js",
       "badges": [
         "Spotify Top 50 VN",
@@ -52,7 +52,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · V-Pop Hot",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "file": "mf_vpop_zingchart.js",
       "badges": [
         "Top 100 VN",
@@ -71,7 +71,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · YouTube Music",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "file": "mf_youtube_music.js",
       "badges": [
         "V-Pop Hot",
@@ -90,7 +90,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · Deezer Charts",
-      "version": "1.0.1",
+      "version": "1.1.1",
       "file": "mf_deezer_charts.js",
       "badges": [
         "Global Top 50",
@@ -108,7 +108,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Meine · Apple Charts",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_apple_vn_top.js",
       "badges": [
         "Top 50 VN",
@@ -127,7 +127,7 @@
       "tab": "lossless",
       "recommended": true,
       "origin": "Open Source · NetEase",
-      "version": "1.0.0",
+      "version": "1.1.1",
       "file": "mf_netease_hifi.js",
       "badges": [
         "FLAC",
@@ -146,7 +146,7 @@
       "tab": "recommended",
       "recommended": true,
       "origin": "Open Source · SoundCloud",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_soundcloud_full.js",
       "badges": [
         "V-Pop",
@@ -183,7 +183,7 @@
       "tab": "lossless",
       "recommended": true,
       "origin": "Open Source · KuWo",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_kuwo_hifi.js",
       "badges": [
         "320k",
@@ -199,7 +199,7 @@
       "engine": "musicfree",
       "role": "audio",
       "tab": "lossless",
-      "recommended": true,
+      "recommended": false,
       "origin": "Open Source · Bilibili",
       "version": "1.0.0",
       "file": "mf_bilibili_music.js",
@@ -422,7 +422,7 @@
       "tab": "lossless",
       "recommended": true,
       "origin": "Meine · Hi-Fi Resolver",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "lx_meine_hifi.js",
       "badges": [
         "FLAC",
@@ -430,26 +430,8 @@
         "No Preview",
         "Multi-Engine"
       ],
-      "description": "Bộ giải mã nhạc trọn bài đa tầng (KXWA FLAC/320k + Bileizhen Hi-Fi + SoundCloud Strict Full), kiểm tra kích thước tệp để loại bỏ hoàn toàn preview 30s.",
+      "description": "Bộ giải mã nhạc trọn bài chuẩn 4 cổng xác thực (SoundCloud Strict Full MP4/Progressive), loại bỏ hoàn toàn preview 30s và bản remix sai bài.",
       "homepage": "https://music.163.com"
-    },
-    {
-      "key": "lx_xinghai",
-      "name": "LX · XingHai Hi-Fi (FLAC · 320k)",
-      "engine": "lx",
-      "role": "resolver",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "LX · XingHai",
-      "version": "3.2.23",
-      "file": "lx_xinghai.js",
-      "badges": [
-        "FLAC",
-        "320k",
-        "WY/KW"
-      ],
-      "description": "Bộ giải mã nguồn mở XingHai hỗ trợ NetEase & KuWo chất lượng cao đến FLAC 24-bit.",
-      "homepage": "https://y.qq.com"
     }
   ]
 }

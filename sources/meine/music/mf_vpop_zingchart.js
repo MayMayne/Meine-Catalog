@@ -7,7 +7,8 @@ var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.3
 var MIN_FULL_BYTES = 1200000;
 var cachedSCClientId = null;
 var ARTIST_NOISE_RE = /\b(?:official|topic|vevo|entertainment|channel|music|records|labels)\b/gi;
-var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|sped\s+up|speed\s+up|mashup|mash\s+up|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb)(?=$|\s)/g;
+var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|rmx|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|slow|sped\s+up|speed\s+up|speedup|spedup|mashup|mash\s+up|mash|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb|piano|guitar|beat|khong\s+loi|nhac\s+nen|che|parody|tiktok|1\s+hour|download|bgm|ost|ai|ver\s+2)(?=$|\s)/g;
+var VN_DIACRITIC_RE = /[\u00c0-\u024f\u1e00-\u1eff]/;
 
 function cleanText(s) {
   return String(s || "")
@@ -23,12 +24,72 @@ function cleanText(s) {
 
 function normText(s) {
   return cleanText(s)
-    .toLowerCase()
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[đĐ]/g, "d")
+    .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]+/g, " ")
     .trim();
+}
+
+function stableContentHash(title, artist) {
+  var key = normText(title) + "|" + normText(artist);
+  var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (var i = 0; i < key.length; i++) {
+    var c = key.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return ("00000000" + (h1 >>> 0).toString(16)).slice(-8) + ("00000000" + (h2 >>> 0).toString(16)).slice(-8);
+}
+
+function normVnAccented(s) {
+  return cleanText(s)
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/òa/g, "oà").replace(/óa/g, "oá").replace(/ỏa/g, "oả").replace(/õa/g, "oã").replace(/ọa/g, "oạ")
+    .replace(/òe/g, "oè").replace(/óe/g, "oé").replace(/ỏe/g, "oẻ").replace(/õe/g, "oẽ").replace(/ọe/g, "oẹ")
+    .replace(/ùy/g, "uỳ").replace(/úy/g, "uý").replace(/ủy/g, "uỷ").replace(/ũy/g, "uỹ").replace(/ụy/g, "uỵ");
+}
+
+function tokenizeAccentedWords(s) {
+  var f = normVnAccented(s);
+  if (!f) return [];
+  return f.match(/[a-z0-9\u00c0-\u024f\u1e00-\u1eff\u0400-\u04ff]+|[\u4e00-\u9fff]|[\u3040-\u30ff]+|[\uac00-\ud7af]+/g) || [];
+}
+
+function computeVnDiacriticMismatchCount(rawA, rawB) {
+  var aNorm = normVnAccented(rawA);
+  var bNorm = normVnAccented(rawB);
+  if (!VN_DIACRITIC_RE.test(aNorm) || !VN_DIACRITIC_RE.test(bNorm)) return { mismatches: 0, matched: 0 };
+  var aWords = tokenizeAccentedWords(aNorm);
+  var bWords = tokenizeAccentedWords(bNorm);
+  var aMap = {}, bMap = {}, i, fk;
+  for (i = 0; i < aWords.length; i++) {
+    fk = normText(aWords[i]);
+    if (!fk) continue;
+    if (!aMap[fk]) aMap[fk] = {};
+    aMap[fk][aWords[i]] = true;
+  }
+  for (i = 0; i < bWords.length; i++) {
+    fk = normText(bWords[i]);
+    if (!fk) continue;
+    if (!bMap[fk]) bMap[fk] = {};
+    bMap[fk][bWords[i]] = true;
+  }
+  var mismatches = 0, matched = 0;
+  for (var k in aMap) {
+    if (!bMap[k]) continue;
+    matched++;
+    var same = false;
+    for (var aw in aMap[k]) {
+      if (bMap[k][aw]) { same = true; break; }
+    }
+    if (!same) mismatches++;
+  }
+  return { mismatches: mismatches, matched: matched };
 }
 
 function tokenizeTrackWords(s) {
@@ -109,8 +170,10 @@ function extractVariantSet(rawTitle) {
   while ((m = UNWANTED_VARIANT_RE.exec(f)) !== null) {
     var norm = m[1].replace(/\s+/g, " ");
     if (norm === "lo fi") norm = "lofi";
-    else if (norm === "speed up") norm = "sped up";
-    else if (norm === "mash up") norm = "mashup";
+    else if (norm === "rmx") norm = "remix";
+    else if (norm === "speed up" || norm === "speedup" || norm === "spedup") norm = "sped up";
+    else if (norm === "slow") norm = "slowed";
+    else if (norm === "mash up" || norm === "mash") norm = "mashup";
     else if (norm === "offvocal") norm = "off vocal";
     tags[norm] = true;
   }
@@ -129,28 +192,32 @@ function stripTitleMeta(raw) {
 }
 
 function computeTitleF1(wantTitle, candTitle, wantArtist) {
-  var tToks = tokenizeTrackWords(stripTitleMeta(wantTitle));
+  var tClean = stripTitleMeta(wantTitle);
+  var tToks = tokenizeTrackWords(tClean);
   var cClean = stripTitleMeta(candTitle);
   var cToks = tokenizeTrackWords(cClean);
   if (!tToks.length || !cToks.length) return 0;
-  function evalPair(a, b) {
+  function evalPair(a, b, aRaw, bRaw) {
     if (!a.length || !b.length) return 0;
     var ac = a.join(""), bc = b.join("");
-    if (ac.length >= 4 && ac === bc) return 1.0;
-    var f1 = tokenSetF1(a, b);
+    var f1 = (ac.length >= 4 && ac === bc) ? 1.0 : tokenSetF1(a, b);
     if (a.length >= 2 && b.length > a.length) {
       if ((" " + b.join(" ") + " ").indexOf(" " + a.join(" ") + " ") < 0) f1 *= 0.72;
     }
+    var vn = computeVnDiacriticMismatchCount(aRaw, bRaw);
+    if (vn.mismatches > 0 && vn.matched > 0) {
+      f1 = Math.max(0, f1 * (1 - (vn.mismatches * 0.85) / Math.max(1, vn.matched)));
+    }
     return f1;
   }
-  var best = evalPair(tToks, cToks);
+  var best = evalPair(tToks, cToks, tClean, cClean);
   if (wantArtist) {
     var parts = cClean.split(/\s+[-–—]\s+/);
     if (parts.length === 2) {
       if (computeArtistOverlap(wantArtist, parts[0]).overlap >= 0.6) {
-        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1])));
+        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1]), tClean, parts[1]));
       } else if (computeArtistOverlap(wantArtist, parts[1]).overlap >= 0.6) {
-        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0])));
+        best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0]), tClean, parts[0]));
       }
     }
   }
@@ -168,17 +235,19 @@ function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, c
   if (titleF1 < 0.72) return { ok: false, score: 0 };
   var artCheck = computeArtistOverlap(wantArtist, candArtist);
   var effectiveArtistOverlap = artCheck.overlap;
+  var uploaderWaived = false;
   if (artCheck.required && effectiveArtistOverlap < 0.6) {
     var titleParts = stripTitleMeta(candTitle).split(/\s+[-–—]\s+/);
     if (titleParts.length === 2) {
       var leftArt = computeArtistOverlap(wantArtist, titleParts[0]).overlap;
       var rightArt = computeArtistOverlap(wantArtist, titleParts[1]).overlap;
       var bestSide = Math.max(leftArt, rightArt);
-      if (bestSide >= 0.6) {
-        var otherTitle = leftArt >= rightArt ? titleParts[1] : titleParts[0];
-        if (computeTitleF1(wantTitle, otherTitle, "") >= 0.72) {
-          effectiveArtistOverlap = bestSide;
-        }
+      var otherTitle = leftArt >= rightArt ? titleParts[1] : titleParts[0];
+      var otherF1 = computeTitleF1(wantTitle, otherTitle, "");
+      var otherVn = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), otherTitle);
+      if (bestSide >= 0.75 && otherF1 >= 0.92 && otherVn.mismatches === 0) {
+        effectiveArtistOverlap = bestSide;
+        uploaderWaived = true;
       }
     }
   }
@@ -187,12 +256,31 @@ function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, c
   var tDur = Number(targetDur || 0);
   if (cDur > 0 && cDur < 45) return { ok: false, score: 0 };
   if (tDur > 15 && cDur > 0 && Math.abs(cDur - tDur) > 12) return { ok: false, score: 0 };
-  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effectiveArtistOverlap * 30) : 12);
+  var vnCheck = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), stripTitleMeta(candTitle));
+  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effectiveArtistOverlap * 30) : 12) - vnCheck.mismatches * 18 - (uploaderWaived ? 8 : 0);
   if (tDur > 15 && cDur > 0) {
     var diff = Math.abs(cDur - tDur);
     score += diff <= 4 ? 24 : Math.max(0, 16 - diff);
   }
-  return { ok: true, score: score };
+  return { ok: true, score: Math.max(0, score) };
+}
+
+function pickValidSCTranscoding(tr) {
+  if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") return null;
+  var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
+  var hlsMp4 = null;
+  for (var j = 0; j < tcs.length; j++) {
+    var tc = tcs[j];
+    if (!tc || !tc.url || tc.snipped) continue;
+    var uLow = String(tc.url).toLowerCase();
+    if (uLow.indexOf("/preview/") >= 0 || uLow.indexOf("encrypted") >= 0) continue;
+    var proto = String((tc.format && tc.format.protocol) || "").toLowerCase();
+    var mime = String((tc.format && tc.format.mime_type) || "").toLowerCase();
+    if (proto.indexOf("encrypted") >= 0 || mime.indexOf("ogg") >= 0 || mime.indexOf("opus") >= 0) continue;
+    if (proto === "progressive") return tc;
+    if (!hlsMp4 && proto === "hls" && mime.indexOf("audio/mp4") >= 0 && mime.indexOf("mpegurl") < 0) hlsMp4 = tc;
+  }
+  return hlsMp4;
 }
 
 function upgradeZingCover(url) {
@@ -221,6 +309,59 @@ function upgradeSCCover(url) {
   var u = String(url || "").trim();
   if (!u) return "";
   return u.replace("-large.", "-t500x500.").replace("-t200x200.", "-t500x500.").replace("-badge.", "-t500x500.");
+}
+
+async function hydrateAppleDurations(rows, country) {
+  var ids = [];
+  for (var i = 0; i < rows.length; i++) {
+    var rawId = String((rows[i] && rows[i].id) || "").replace(/\D+/g, "");
+    if (rawId) ids.push(rawId);
+  }
+  if (!ids.length) return {};
+  try {
+    var lr = await axios.get("https://itunes.apple.com/lookup", {
+      params: { id: ids.join(","), country: country || "vn", entity: "song" },
+      headers: { "User-Agent": UA },
+      timeout: 3500
+    });
+    var ld = lr.data;
+    if (typeof ld === "string") { try { ld = JSON.parse(ld.trim()); } catch (e) {} }
+    var res = (ld && Array.isArray(ld.results)) ? ld.results : [];
+    var map = {};
+    for (var j = 0; j < res.length; j++) {
+      var it = res[j];
+      if (!it || !it.trackId) continue;
+      map[String(it.trackId)] = {
+        duration: Math.round(Number(it.trackTimeMillis || 0) / 1000),
+        album: cleanText(it.collectionName || "")
+      };
+    }
+    return map;
+  } catch (e) {
+    return {};
+  }
+}
+
+async function resolveITunesDuration(title, artist) {
+  var term = cleanText(title + " " + artist);
+  if (!term) return 0;
+  try {
+    var sr = await axios.get("https://itunes.apple.com/search", {
+      params: { term: term, country: "vn", media: "music", entity: "song", limit: 5 },
+      headers: { "User-Agent": UA },
+      timeout: 2200
+    });
+    var sd = sr.data;
+    if (typeof sd === "string") { try { sd = JSON.parse(sd.trim()); } catch (e) {} }
+    var srows = (sd && Array.isArray(sd.results)) ? sd.results : [];
+    for (var j = 0; j < srows.length; j++) {
+      var r = srows[j];
+      var sec = Math.round(Number((r && r.trackTimeMillis) || 0) / 1000);
+      if (sec < 45 || sec > 900) continue;
+      if (verifyTrackIdentity4Gate(title, artist, 0, r.trackName || "", r.artistName || "", sec).ok) return sec;
+    }
+  } catch (e) {}
+  return 0;
 }
 
 async function getSCClientId() {
@@ -315,46 +456,36 @@ async function resolveSoundCloudStrictFull(title, artist, targetDur) {
 
       for (var i = 0; i < col.length; i++) {
         var tr = col[i];
-        if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") continue;
+        var pick = pickValidSCTranscoding(tr);
+        if (!pick) continue;
         var durSec = Math.round(Number(tr.duration || 0) / 1000);
         if (durSec < 45 || durSec > 900) continue;
 
-        var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
-        var pick = null;
-        for (var j = 0; j < tcs.length; j++) {
-          var tc = tcs[j];
-          if (!tc || !tc.url || tc.url.indexOf("/preview/") >= 0) continue;
-          var mime = String((tc.format && tc.format.mime_type) || "");
-          if (mime.indexOf("ogg") >= 0) continue;
-          if (tc.format && tc.format.protocol === "progressive") { pick = tc; break; }
-          if (!pick && tc.format && tc.format.protocol === "hls") pick = tc;
-        }
-        if (!pick) continue;
-
-        var check = verifyTrackIdentity4Gate(
-          title,
-          artist,
-          targetDur,
-          tr.title || "",
-          (tr.user && tr.user.username) || "",
-          durSec
-        );
+        var candTitle = cleanText(tr.title || "");
+        var candArtist = cleanText((tr.user && tr.user.username) || "");
+        var check = verifyTrackIdentity4Gate(title, artist, targetDur, candTitle, candArtist, durSec);
         if (!check.ok) continue;
 
         if (check.score > bestScore) {
           bestScore = check.score;
-          best = pick;
+          best = { tc: pick, title: candTitle, artist: candArtist, duration: durSec };
         }
       }
 
       if (best && bestScore >= 60) {
-        var sep = best.url.indexOf("?") >= 0 ? "&" : "?";
-        var sr = await axios.get(best.url + sep + "client_id=" + encodeURIComponent(cid), {
+        var sep = best.tc.url.indexOf("?") >= 0 ? "&" : "?";
+        var sr = await axios.get(best.tc.url + sep + "client_id=" + encodeURIComponent(cid), {
           headers: { "User-Agent": DESKTOP_UA },
           timeout: 6000
         });
         if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
-          return { url: String(sr.data.url), headers: { "User-Agent": DESKTOP_UA } };
+          return {
+            url: String(sr.data.url),
+            headers: { "User-Agent": DESKTOP_UA },
+            matchedTitle: best.title,
+            matchedArtist: best.artist,
+            matchedDuration: best.duration
+          };
         }
       }
     } catch (e) {}
@@ -370,10 +501,13 @@ async function fetchZingChartTop100() {
   });
   var songs = (res.data && res.data.data && Array.isArray(res.data.data.song)) ? res.data.data.song : [];
   return songs.map(function (s) {
+    var t = cleanText(s.title || s.name || "");
+    var a = cleanText(s.artists_names || (s.performer || "V-Pop"));
+    var nativeId = String(s.id || s.code || "").trim();
     return {
-      id: "zing_" + String(s.id || s.code || ""),
-      title: cleanText(s.title || s.name || ""),
-      artist: cleanText(s.artists_names || (s.performer || "V-Pop")),
+      id: "zing_" + (nativeId || ("h_" + stableContentHash(t, a))),
+      title: t,
+      artist: a,
       album: cleanText((s.album && s.album.title) || "BXH #zingchart Top 100"),
       artwork: upgradeZingCover(s.thumbnail || (s.album && s.album.thumbnail) || ""),
       duration: Number(s.duration || 0),
@@ -389,14 +523,21 @@ async function fetchAppleTopVN() {
     timeout: 8000
   });
   var rows = (res.data && res.data.feed && Array.isArray(res.data.feed.results)) ? res.data.feed.results : [];
+  var metaMap = rows.length ? await hydrateAppleDurations(rows, "vn") : {};
   return rows.map(function (r) {
+    var t = cleanText(r.name || "");
+    var a = cleanText(r.artistName || "V-Pop");
+    var rid = String(r.id || "").trim();
+    var extra = metaMap[rid] || {};
+    var rawDur = Number(r.duration || r.trackTimeMillis || 0);
+    var parsedDur = rawDur > 10000 ? Math.round(rawDur / 1000) : Math.round(rawDur);
     return {
-      id: "applevn_" + String(r.id || ""),
-      title: cleanText(r.name || ""),
-      artist: cleanText(r.artistName || "V-Pop"),
-      album: cleanText(r.collectionName || "Top 50 Apple Music Việt Nam"),
+      id: "applevn_" + (rid || ("h_" + stableContentHash(t, a))),
+      title: t,
+      artist: a,
+      album: cleanText(r.collectionName || extra.album || "Top 50 Apple Music Việt Nam"),
       artwork: upgradeAppleCover(r.artworkUrl100 || ""),
-      duration: 0,
+      duration: Number(extra.duration || parsedDur || 0),
       _src: "apple"
     };
   }).filter(function (x) { return x.title; });
@@ -414,19 +555,10 @@ async function fetchSCVietnamPlaylist(query, albumLabel) {
   var out = [];
   for (var i = 0; i < col.length; i++) {
     var tr = col[i];
-    if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") continue;
+    var pick = pickValidSCTranscoding(tr);
+    if (!pick) continue;
     var durSec = Math.round(Number(tr.duration || 0) / 1000);
     if (durSec < 90 || durSec > 600) continue;
-    var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
-    var pick = null;
-    for (var j = 0; j < tcs.length; j++) {
-      var tc = tcs[j];
-      if (!tc || !tc.url || tc.url.indexOf("/preview/") >= 0) continue;
-      if (String((tc.format && tc.format.mime_type) || "").indexOf("ogg") >= 0) continue;
-      if (tc.format && tc.format.protocol === "progressive") { pick = tc; break; }
-      if (!pick && tc.format && tc.format.protocol === "hls") pick = tc;
-    }
-    if (!pick) continue;
     out.push({
       id: "sc_" + String(tr.id),
       title: cleanText(tr.title),
@@ -444,7 +576,7 @@ async function fetchSCVietnamPlaylist(query, albumLabel) {
 module.exports = {
   platform: "BXH Nhạc Việt · ZingChart",
   author: "Meine Audio Team",
-  version: "1.0.1",
+  version: "1.0.2",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 
@@ -524,14 +656,17 @@ module.exports = {
           for (var j = 0; j < arr.length; j++) {
             var s = arr[j];
             if (Number(s.type) !== 1 || !s.title) continue;
+            var cleanT = cleanText(s.title);
             var art = Array.isArray(s.artists) ? s.artists.map(function (a) { return a.name; }).join(", ") : cleanText(s.artistsNames || "V-Pop");
-            var k = normText(s.title) + "|" + normText(art);
+            var cleanA = cleanText(art || "V-Pop");
+            var k = normText(cleanT) + "|" + normText(cleanA);
             if (seen[k]) continue;
             seen[k] = true;
+            var zNativeId = String(s.id || s.encodeId || "").trim();
             results.push({
-              id: "zing_" + String(s.id || s.encodeId || (i + "_" + j)),
-              title: cleanText(s.title),
-              artist: cleanText(art || "V-Pop"),
+              id: "zing_" + (zNativeId || ("h_" + stableContentHash(cleanT, cleanA))),
+              title: cleanT,
+              artist: cleanA,
               album: "ZingMP3 Việt Nam",
               artwork: upgradeZingCover(s.thumb || s.thumbnail || ""),
               duration: Number(s.duration || 0),
@@ -601,10 +736,20 @@ module.exports = {
             timeout: 6000
           });
           if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
-            return { url: String(sr.data.url), headers: { "User-Agent": DESKTOP_UA } };
+            return {
+              url: String(sr.data.url),
+              headers: { "User-Agent": DESKTOP_UA },
+              matchedTitle: title,
+              matchedArtist: artist,
+              matchedDuration: dur
+            };
           }
         } catch (e) {}
       }
+    }
+
+    if (dur <= 15) {
+      dur = await resolveITunesDuration(title, artist);
     }
 
     // Strict 4-gate SoundCloud Full-Track resolver (defunct yy.kxwa.top & blind Bilibili list[0] removed)

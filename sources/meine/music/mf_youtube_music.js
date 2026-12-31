@@ -17,100 +17,66 @@ function cleanText(s) {
     .trim();
 }
 
-function cleanSongTitle(raw) {
-  var t = cleanText(raw)
-    .replace(/\s*[\(\[](?:official\s*(?:music\s*)?(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|hd|4k|audio|mv)[\)\]]/gi, "")
-    .replace(/\s*\|\s*.*$/, "")
-    .trim();
-  var dash = t.indexOf(" - ");
-  if (dash > 0 && dash < 35) {
-    var rhs = t.slice(dash + 3).trim();
-    if (rhs.length >= 2) return rhs;
-  }
-  return t;
-}
+var ARTIST_NOISE_RE = /\b(?:official|topic|vevo|entertainment|channel|music|records|labels)\b/gi;
+var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|rmx|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|slow|sped\s+up|speed\s+up|speedup|spedup|mashup|mash\s+up|mash|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb|piano|guitar|beat|khong\s+loi|nhac\s+nen|che|parody|tiktok|1\s+hour|download|bgm|ost|ai|ver\s+2)(?=$|\s)/g;
+var VN_DIACRITIC_RE = /[\u00c0-\u024f\u1e00-\u1eff]/;
 
 function normText(s) {
-  return cleanSongTitle(s)
-    .toLowerCase()
-    .normalize("NFD")
+  return cleanText(s)
+    .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, " ")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]+/g, " ")
     .trim();
 }
 
-function parseDurationText(txt) {
-  var parts = String(txt || "").trim().split(":").map(function (n) { return parseInt(n, 10) || 0; });
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  return 0;
+function normVnAccented(s) {
+  return cleanText(s)
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/òa/g, "oà").replace(/óa/g, "oá").replace(/ỏa/g, "oả").replace(/õa/g, "oã").replace(/ọa/g, "oạ")
+    .replace(/òe/g, "oè").replace(/óe/g, "oé").replace(/ỏe/g, "oẻ").replace(/õe/g, "oẽ").replace(/ọe/g, "oẹ")
+    .replace(/ùy/g, "uỳ").replace(/úy/g, "uý").replace(/ủy/g, "uỷ").replace(/ũy/g, "uỹ").replace(/ụy/g, "uỵ");
 }
 
-function walkRenderers(node, out) {
-  if (!node || typeof node !== "object") return;
-  if (node.videoRenderer && node.videoRenderer.videoId) {
-    out.push(node.videoRenderer);
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (var i = 0; i < node.length; i++) walkRenderers(node[i], out);
-  } else {
-    var keys = Object.keys(node);
-    for (var k = 0; k < keys.length; k++) walkRenderers(node[keys[k]], out);
-  }
+function tokenizeAccentedWords(s) {
+  var f = normVnAccented(s);
+  if (!f) return [];
+  return f.match(/[a-z0-9\u00c0-\u024f\u1e00-\u1eff\u0400-\u04ff]+|[\u4e00-\u9fff]|[\u3040-\u30ff]+|[\uac00-\ud7af]+/g) || [];
 }
 
-async function searchYTM(query) {
-  try {
-    var res = await axios.post(
-      "https://www.youtube.com/youtubei/v1/search?prettyPrint=false",
-      {
-        context: { client: { clientName: "WEB", clientVersion: "2.20241126.01.00", hl: "vi", gl: "VN" } },
-        query: cleanText(query),
-        params: "EgIQAQ%3D%3D"
-      },
-      { headers: { "Content-Type": "application/json", "User-Agent": DESKTOP_UA }, timeout: 8000 }
-    );
-    var vrs = [];
-    walkRenderers(res.data, vrs);
-    var seen = {}, list = [];
-    for (var i = 0; i < vrs.length; i++) {
-      var v = vrs[i];
-      var vid = String(v.videoId || "");
-      if (!vid || seen[vid]) continue;
-      seen[vid] = true;
-      var dur = parseDurationText(v.lengthText && v.lengthText.simpleText);
-      var rawTitle = (v.title && v.title.runs && v.title.runs.map(function (r) { return r.text; }).join("")) || "";
-      if (!rawTitle) continue;
-      if (dur > 0 && (dur < 60 || dur > 540)) continue; // skip <60s previews and >9m mashup compilations
-      if (/tuyển tập|liên khúc|những bản hit|full album|1 hour/i.test(rawTitle)) continue;
-      var artist = (v.ownerText && v.ownerText.runs && v.ownerText.runs[0] && v.ownerText.runs[0].text) || "YouTube Music";
-      artist = artist.replace(/\s*-\s*Topic$/i, "").replace(/\s*Official$/i, "").trim();
-      var thumbs = (v.thumbnail && Array.isArray(v.thumbnail.thumbnails)) ? v.thumbnail.thumbnails : [];
-      var art = thumbs.length ? String(thumbs[thumbs.length - 1].url || "") : ("https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg");
-      list.push({
-        id: "yt_" + vid,
-        videoId: vid,
-        title: cleanText(rawTitle),
-        artist: cleanText(artist),
-        album: "YouTube Music",
-        artwork: art,
-        duration: dur
-      });
+function computeVnDiacriticMismatchCount(rawA, rawB) {
+  var aNorm = normVnAccented(rawA);
+  var bNorm = normVnAccented(rawB);
+  if (!VN_DIACRITIC_RE.test(aNorm) || !VN_DIACRITIC_RE.test(bNorm)) return { mismatches: 0, matched: 0 };
+  var aWords = tokenizeAccentedWords(aNorm);
+  var bWords = tokenizeAccentedWords(bNorm);
+  var aMap = {}, bMap = {}, i, fk;
+  for (i = 0; i < aWords.length; i++) {
+    fk = normText(aWords[i]);
+    if (!fk) continue;
+    if (!aMap[fk]) aMap[fk] = {};
+    aMap[fk][aWords[i]] = true;
+  }
+  for (i = 0; i < bWords.length; i++) {
+    fk = normText(bWords[i]);
+    if (!fk) continue;
+    if (!bMap[fk]) bMap[fk] = {};
+    bMap[fk][bWords[i]] = true;
+  }
+  var mismatches = 0, matched = 0;
+  for (var k in aMap) {
+    if (!bMap[k]) continue;
+    matched++;
+    var same = false;
+    for (var aw in aMap[k]) {
+      if (bMap[k][aw]) { same = true; break; }
     }
-    return list;
-  } catch (e) { return []; }
+    if (!same) mismatches++;
+  }
+  return { mismatches: mismatches, matched: matched };
 }
-
-function verifyAudioSize(url) {
-  var u = String(url || "").trim();
-  if (!u || !/^https?:\/\//i.test(u) || u.indexOf("/preview/") >= 0) return false;
-  return true;
-}
-
-var ARTIST_NOISE_RE = /\b(?:official|topic|vevo|entertainment|channel|music|records|labels)\b/gi;
-var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|sped\s+up|speed\s+up|mashup|mash\s+up|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb)(?=$|\s)/g;
 
 function tokenizeTrackWords(s) {
   var f = normText(s);
@@ -173,8 +139,136 @@ function computeArtistOverlap(wantArtist, candArtist) {
   return { required: true, overlap: best };
 }
 
+function matchArtistSide(artist, side) {
+  var cleanArt = stripArtistNoise(artist || "");
+  if (!cleanArt || !side) return 0;
+  var ov = computeArtistOverlap(cleanArt, side).overlap;
+  if (ov >= 0.5) return ov;
+  var aFold = normText(cleanArt);
+  var sFold = normText(side);
+  if (aFold.length >= 3 && sFold.length >= 3) {
+    if (sFold === aFold || sFold.indexOf(aFold) >= 0 || aFold.indexOf(sFold) >= 0) return 0.85;
+  }
+  return ov;
+}
+
+function cleanSongTitle(raw, artist) {
+  var t = cleanText(raw)
+    .replace(/\s*[\(\[](?:official\s*(?:music\s*)?(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|hd|4k|audio|mv)[^\)\]]*[\)\]]/gi, "")
+    .trim();
+
+  // Handle pipe-delimited YouTube MV titles (e.g. "SƠN TÙNG M-TP | NƠI NÀY CÓ ANH | OFFICIAL MV")
+  if (t.indexOf("|") >= 0) {
+    var pipeNoiseRe = /^(?:official(?:\s+music)?\s*(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|audio|mv|hd|4k|full\s*(?:mv|audio|hd)|m\/v)$/i;
+    var pipeParts = t.split(/\s*\|\s*/).map(function (p) { return p.trim(); }).filter(function (p) { return p && !pipeNoiseRe.test(p); });
+    if (pipeParts.length === 1) {
+      t = pipeParts[0];
+    } else if (pipeParts.length >= 2) {
+      if (artist) {
+        var p0Score = matchArtistSide(artist, pipeParts[0]);
+        var p1Score = matchArtistSide(artist, pipeParts[1]);
+        if (p0Score >= 0.5 && p0Score > p1Score) t = pipeParts[1];
+        else if (p1Score >= 0.5 && p1Score > p0Score) t = pipeParts[0];
+        else t = pipeParts[0];
+      } else {
+        t = pipeParts[0];
+      }
+    }
+  }
+
+  // Strip trailing "- Official MV / Official Audio" suffix before splitting artist/title
+  t = t.replace(/\s+[-–—]\s+(?:official\s*(?:music\s*)?(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|audio|mv|hd|4k).*$/i, "").trim();
+
+  // NEVER blindly slice after " - "! Compare LHS & RHS against artist/author.
+  var parts = t.split(/\s+[-–—]\s+/);
+  if (parts.length === 2) {
+    var lhs = parts[0].trim();
+    var rhs = parts[1].trim();
+    if (lhs.length >= 1 && rhs.length >= 1 && artist) {
+      var lhsArt = matchArtistSide(artist, lhs);
+      var rhsArt = matchArtistSide(artist, rhs);
+      if (rhsArt >= 0.5 && rhsArt > lhsArt) return lhs;
+      if (lhsArt >= 0.5 && lhsArt > rhsArt) return rhs;
+    }
+  }
+  return t;
+}
+
+function parseDurationText(txt) {
+  var parts = String(txt || "").trim().split(":").map(function (n) { return parseInt(n, 10) || 0; });
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
+
+function walkRenderers(node, out) {
+  if (!node || typeof node !== "object") return;
+  if (node.videoRenderer && node.videoRenderer.videoId) {
+    out.push(node.videoRenderer);
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (var i = 0; i < node.length; i++) walkRenderers(node[i], out);
+  } else {
+    var keys = Object.keys(node);
+    for (var k = 0; k < keys.length; k++) walkRenderers(node[keys[k]], out);
+  }
+}
+
+async function searchYTM(query) {
+  try {
+    var res = await axios.post(
+      "https://www.youtube.com/youtubei/v1/search?prettyPrint=false",
+      {
+        context: { client: { clientName: "WEB", clientVersion: "2.20241126.01.00", hl: "vi", gl: "VN" } },
+        query: cleanText(query),
+        params: "EgIQAQ%3D%3D"
+      },
+      { headers: { "Content-Type": "application/json", "User-Agent": DESKTOP_UA }, timeout: 8000 }
+    );
+    var vrs = [];
+    walkRenderers(res.data, vrs);
+    var seen = {}, list = [];
+    for (var i = 0; i < vrs.length; i++) {
+      var v = vrs[i];
+      var vid = String(v.videoId || "");
+      if (!vid || seen[vid]) continue;
+      seen[vid] = true;
+      var dur = parseDurationText(v.lengthText && v.lengthText.simpleText);
+      var rawTitle = (v.title && v.title.runs && v.title.runs.map(function (r) { return r.text; }).join("")) || "";
+      if (!rawTitle) continue;
+      if (dur > 0 && (dur < 60 || dur > 540)) continue; // skip <60s previews and >9m mashup compilations
+      if (/tuyển tập|liên khúc|những bản hit|full album|1 hour/i.test(rawTitle)) continue;
+      var artist = (v.ownerText && v.ownerText.runs && v.ownerText.runs[0] && v.ownerText.runs[0].text) || "YouTube Music";
+      artist = artist.replace(/\s*-\s*Topic$/i, "").replace(/\s*Official$/i, "").trim();
+      var cleanArtist = cleanText(artist);
+      var cleanedTitle = cleanSongTitle(rawTitle, cleanArtist) || cleanText(rawTitle);
+      var thumbs = (v.thumbnail && Array.isArray(v.thumbnail.thumbnails)) ? v.thumbnail.thumbnails : [];
+      var art = thumbs.length ? String(thumbs[thumbs.length - 1].url || "") : ("https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg");
+      list.push({
+        id: "yt_" + vid,
+        videoId: vid,
+        url: "https://www.youtube.com/watch?v=" + vid,
+        title: cleanedTitle,
+        rawTitle: cleanText(rawTitle),
+        artist: cleanArtist,
+        album: "YouTube Music",
+        artwork: art,
+        duration: dur
+      });
+    }
+    return list;
+  } catch (e) { return []; }
+}
+
+function verifyAudioSize(url) {
+  var u = String(url || "").trim();
+  if (!u || !/^https?:\/\//i.test(u) || u.indexOf("/preview/") >= 0) return false;
+  return true;
+}
+
 function extractVariantSet(rawTitle) {
-  var f = cleanText(rawTitle).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, " ").trim();
+  var f = normText(rawTitle);
   var tags = {};
   if (!f) return tags;
   UNWANTED_VARIANT_RE.lastIndex = 0;
@@ -182,8 +276,10 @@ function extractVariantSet(rawTitle) {
   while ((m = UNWANTED_VARIANT_RE.exec(f)) !== null) {
     var norm = m[1].replace(/\s+/g, " ");
     if (norm === "lo fi") norm = "lofi";
-    else if (norm === "speed up") norm = "sped up";
-    else if (norm === "mash up") norm = "mashup";
+    else if (norm === "rmx") norm = "remix";
+    else if (norm === "speed up" || norm === "speedup" || norm === "spedup") norm = "sped up";
+    else if (norm === "slow") norm = "slowed";
+    else if (norm === "mash up" || norm === "mash") norm = "mashup";
     else if (norm === "offvocal") norm = "off vocal";
     tags[norm] = true;
   }
@@ -202,26 +298,30 @@ function stripTitleMeta(raw) {
 }
 
 function computeTitleF1(wantTitle, candTitle, wantArtist) {
-  var tToks = tokenizeTrackWords(stripTitleMeta(wantTitle));
+  var tClean = stripTitleMeta(wantTitle);
+  var tToks = tokenizeTrackWords(tClean);
   var cClean = stripTitleMeta(candTitle);
   var cToks = tokenizeTrackWords(cClean);
   if (!tToks.length || !cToks.length) return 0;
-  function evalPair(a, b) {
+  function evalPair(a, b, aRaw, bRaw) {
     if (!a.length || !b.length) return 0;
     var ac = a.join(""), bc = b.join("");
-    if (ac.length >= 4 && ac === bc) return 1.0;
-    var f1 = tokenSetF1(a, b);
+    var f1 = (ac.length >= 4 && ac === bc) ? 1.0 : tokenSetF1(a, b);
     if (a.length >= 2 && b.length > a.length) {
       if ((" " + b.join(" ") + " ").indexOf(" " + a.join(" ") + " ") < 0) f1 *= 0.72;
     }
+    var vn = computeVnDiacriticMismatchCount(aRaw, bRaw);
+    if (vn.mismatches > 0 && vn.matched > 0) {
+      f1 = Math.max(0, f1 * (1 - (vn.mismatches * 0.85) / Math.max(1, vn.matched)));
+    }
     return f1;
   }
-  var best = evalPair(tToks, cToks);
+  var best = evalPair(tToks, cToks, tClean, cClean);
   if (wantArtist) {
     var parts = cClean.split(/\s+[-–—]\s+/);
     if (parts.length === 2) {
-      if (computeArtistOverlap(wantArtist, parts[0]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1])));
-      else if (computeArtistOverlap(wantArtist, parts[1]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0])));
+      if (computeArtistOverlap(wantArtist, parts[0]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1]), tClean, parts[1]));
+      else if (computeArtistOverlap(wantArtist, parts[1]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0]), tClean, parts[0]));
     }
   }
   return best;
@@ -235,21 +335,47 @@ function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, c
   if (titleF1 < 0.72) return { ok: false, score: 0 };
   var artCheck = computeArtistOverlap(wantArtist, candArtist);
   var effArt = artCheck.overlap;
+  var uploaderWaived = false;
   if (artCheck.required && effArt < 0.6) {
     var tp = stripTitleMeta(candTitle).split(/\s+[-–—]\s+/);
     if (tp.length === 2) {
       var la = computeArtistOverlap(wantArtist, tp[0]).overlap, ra = computeArtistOverlap(wantArtist, tp[1]).overlap;
       var bs = Math.max(la, ra);
-      if (bs >= 0.6 && computeTitleF1(wantTitle, la >= ra ? tp[1] : tp[0], "") >= 0.72) effArt = bs;
+      var otherTitle = la >= ra ? tp[1] : tp[0];
+      var otherF1 = computeTitleF1(wantTitle, otherTitle, "");
+      var otherVn = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), otherTitle);
+      if (bs >= 0.75 && otherF1 >= 0.92 && otherVn.mismatches === 0) {
+        effArt = bs;
+        uploaderWaived = true;
+      }
     }
   }
   if (artCheck.required && effArt < 0.6) return { ok: false, score: 0 };
   var cDur = Number(candDur || 0), tDur = Number(targetDur || 0);
   if (cDur > 0 && cDur < 45) return { ok: false, score: 0 };
   if (tDur > 15 && cDur > 0 && Math.abs(cDur - tDur) > 12) return { ok: false, score: 0 };
-  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effArt * 30) : 12);
+  var vnCheck = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), stripTitleMeta(candTitle));
+  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effArt * 30) : 12) - vnCheck.mismatches * 18 - (uploaderWaived ? 8 : 0);
   if (tDur > 15 && cDur > 0) { var diff = Math.abs(cDur - tDur); score += diff <= 4 ? 24 : Math.max(0, 16 - diff); }
-  return { ok: true, score: score };
+  return { ok: true, score: Math.max(0, score) };
+}
+
+function pickValidSCTranscoding(tr) {
+  if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") return null;
+  var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
+  var hlsMp4 = null;
+  for (var j = 0; j < tcs.length; j++) {
+    var tc = tcs[j];
+    if (!tc || !tc.url || tc.snipped) continue;
+    var uLow = String(tc.url).toLowerCase();
+    if (uLow.indexOf("/preview/") >= 0 || uLow.indexOf("encrypted") >= 0) continue;
+    var proto = String((tc.format && tc.format.protocol) || "").toLowerCase();
+    var mime = String((tc.format && tc.format.mime_type) || "").toLowerCase();
+    if (proto.indexOf("encrypted") >= 0 || mime.indexOf("ogg") >= 0 || mime.indexOf("opus") >= 0) continue;
+    if (proto === "progressive") return tc;
+    if (!hlsMp4 && proto === "hls" && mime.indexOf("audio/mp4") >= 0 && mime.indexOf("mpegurl") < 0) hlsMp4 = tc;
+  }
+  return hlsMp4;
 }
 
 async function getSCClientId() {
@@ -282,7 +408,7 @@ async function getSCClientId() {
 async function resolveViaSoundCloudFull(title, artist, targetDur) {
   var cid = await getSCClientId();
   if (!cid) return null;
-  var cTitle = cleanSongTitle(title);
+  var cTitle = cleanSongTitle(title, artist);
   var q = cleanText(cTitle + " " + artist);
   try {
     var res = await axios.get("https://api-v2.soundcloud.com/search/tracks", {
@@ -294,28 +420,30 @@ async function resolveViaSoundCloudFull(title, artist, targetDur) {
     var best = null, bestScore = -999;
     for (var i = 0; i < col.length; i++) {
       var tr = col[i];
-      if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") continue;
+      var pick = pickValidSCTranscoding(tr);
+      if (!pick) continue;
       var durSec = Math.round(Number(tr.duration || 0) / 1000);
       if (durSec < 45 || durSec > 900) continue;
-      var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
-      var pick = null;
-      for (var j = 0; j < tcs.length; j++) {
-        var tc = tcs[j];
-        if (!tc || !tc.url || tc.url.indexOf("/preview/") >= 0) continue;
-        if (String((tc.format && tc.format.mime_type) || "").indexOf("ogg") >= 0) continue;
-        if (tc.format && tc.format.protocol === "progressive") { pick = tc; break; }
-        if (!pick && tc.format && tc.format.protocol === "hls") pick = tc;
-      }
-      if (!pick) continue;
-      var check = verifyTrackIdentity4Gate(cTitle, artist, targetDur, tr.title || "", (tr.user && tr.user.username) || "", durSec);
+      var candTitle = cleanText(tr.title || "");
+      var candArtist = cleanText((tr.user && tr.user.username) || "");
+      var check = verifyTrackIdentity4Gate(cTitle, artist, targetDur, candTitle, candArtist, durSec);
       if (!check.ok) continue;
-      if (check.score > bestScore) { bestScore = check.score; best = pick; }
+      if (check.score > bestScore) {
+        bestScore = check.score;
+        best = { tc: pick, title: candTitle, artist: candArtist, duration: durSec };
+      }
     }
     if (!best || bestScore < 60) return null;
-    var sep = best.url.indexOf("?") >= 0 ? "&" : "?";
-    var sr = await axios.get(best.url + sep + "client_id=" + encodeURIComponent(cid), { headers: { "User-Agent": DESKTOP_UA }, timeout: 6000 });
+    var sep = best.tc.url.indexOf("?") >= 0 ? "&" : "?";
+    var sr = await axios.get(best.tc.url + sep + "client_id=" + encodeURIComponent(cid), { headers: { "User-Agent": DESKTOP_UA }, timeout: 6000 });
     if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
-      return { url: String(sr.data.url), headers: { "User-Agent": DESKTOP_UA } };
+      return {
+        url: String(sr.data.url),
+        headers: { "User-Agent": DESKTOP_UA },
+        matchedTitle: best.title,
+        matchedArtist: best.artist,
+        matchedDuration: best.duration
+      };
     }
   } catch (e) {}
   return null;
@@ -324,7 +452,7 @@ async function resolveViaSoundCloudFull(title, artist, targetDur) {
 module.exports = {
   platform: "YouTube Music",
   author: "Meine Audio Team",
-  version: "1.0.1",
+  version: "1.0.3",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 
@@ -384,8 +512,8 @@ module.exports = {
 
   getMediaSource: async function (musicItem) {
     if (!musicItem) return null;
-    var title = cleanSongTitle(musicItem.title || "");
     var artist = cleanText(musicItem.artist || "");
+    var title = cleanSongTitle(musicItem.title || "", artist);
     var dur = Number(musicItem.duration || 0);
 
     var sc = await resolveViaSoundCloudFull(title, artist, dur);
@@ -397,8 +525,9 @@ module.exports = {
   getLyric: async function (musicItem) {
     if (!musicItem) return null;
     try {
+      var artist = cleanText(musicItem.artist || "");
       var lr = await axios.get("https://api.lrc.cx/jsonapi", {
-        params: { title: cleanSongTitle(musicItem.title || ""), artist: cleanText(musicItem.artist || ""), duration: Number(musicItem.duration || 0) || undefined },
+        params: { title: cleanSongTitle(musicItem.title || "", artist), artist: artist, duration: Number(musicItem.duration || 0) || undefined },
         headers: { "User-Agent": UA },
         timeout: 6000
       });
