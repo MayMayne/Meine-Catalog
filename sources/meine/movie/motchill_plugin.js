@@ -1,20 +1,19 @@
 // https://bilutv.asia
 var iddomain = "motchill";
-BASEURL = "https://motchillr.nl";
+BASEURL = "https://motchillrc.nl";
 var popup_html = "";
 function getManifest() {
     return JSON.stringify({
         "id": "motchill",
         "name": "Phim Motchill [MOVIE]",
         "description": "Mochill Trang Xem Phim.",
-      	"info": "[UPDATE 2.1 Fix lỗi do website đổi source.",
-        "version": "2.4",
+        "info": "[UPDATE 2.5] Fix lỗi false-positive Cloudflare dns-prefetch & cập nhật domain motchillrc.nl.",
+        "version": "2.5",
         "baseUrl": BASEURL,
         "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/motchill.png",
         "isEnabled": true,
         "type": "MOVIE",
         "author": "Alokillgtv",
-        
         "playerType": "exoplayer"
     });
 }
@@ -28,14 +27,50 @@ if (typeof httpRequest === "function") {
       if (resobj && resobj[iddomain] && resobj[iddomain].new && String(resobj[iddomain].new).indexOf("http") === 0) BASEURL = resobj[iddomain].new;
     } catch (e) {}
   } else {
-    BASEURL = "https://motchillr.nl";
+    BASEURL = "https://motchillrc.nl";
   }
 } else {
-  BASEURL = "https://motchillr.nl";
+  BASEURL = "https://motchillrc.nl";
 }
 
 BASELINK = BASEURL;
 console.log("BASEURL " + BASEURL);
+
+function _mcWrapUrl(realUrl) {
+    var u = String(realUrl || "").trim();
+    if (!u) return "";
+    if (u.indexOf("https://example.com/?mc=") === 0) return u;
+    if (u.indexOf("http") !== 0) {
+        u = BASEURL + (u.indexOf("/") === 0 ? "" : "/") + u;
+    }
+    return "https://example.com/?mc=" + encodeURIComponent(u);
+}
+
+function _mcUnwrapUrl(maybeWrapped) {
+    var s = String(maybeWrapped || "").split("|")[0].trim();
+    if (!s) return "";
+    var m = s.match(/[?&]mc=([^&#]+)/i);
+    if (m && m[1]) {
+        try { return decodeURIComponent(m[1]); } catch (e) {}
+    }
+    return s;
+}
+
+function _mcEnsureHtml(html, url) {
+    var realUrl = _mcUnwrapUrl(url);
+    var body = String(html || "");
+    if ((!body || body.length < 300 || body.indexOf("<") === -1) && realUrl && /^https?:\/\//i.test(realUrl) && typeof httpRequest === "function") {
+        var r = httpRequest(realUrl, {
+            method: "GET",
+            headers: {
+                "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+                "Referer": BASEURL + "/"
+            }
+        });
+        if (r && r.body) body = String(r.body);
+    }
+    return { html: body, url: realUrl || String(url || "") };
+}
 
 
 function log(msg) {
@@ -116,12 +151,12 @@ function getUrlList(slug, filtersJson) {
                             var searchPageUrl = BASEURL + "/search/" + pageSearch + "?q=" + keywordMatch[1];
                             var resSearchUrl = searchPageUrl.replace(/([^:]\/)\/+/g, "$1");
                             log("getUrlList[url]: \n" + resSearchUrl);
-                            return resSearchUrl;
+                            return _mcWrapUrl(resSearchUrl);
                         }
                     }
                 } catch (jsonErr) {}
             }
-            return slug;
+            return _mcWrapUrl(slug);
         }
 
         var page = 1;
@@ -158,17 +193,17 @@ function getUrlList(slug, filtersJson) {
 
         var finalUrl = resultUrl.replace(/([^:]\/)\/+/g, "$1");
         log("getUrlList[url]: \n" + finalUrl);
-        return finalUrl;
+        return _mcWrapUrl(finalUrl);
 
     } catch (e) {
         log("getUrlList[err]:\n " + e);
         if (slug && slug.indexOf("http") > -1) {
-            return slug;
+            return _mcWrapUrl(slug);
         }
         var fallback = BASEURL + (slug ? (slug.indexOf("/") === 0 ? slug : "/" + slug) : "");
         var resFallback = fallback.replace(/([^:]\/)\/+/g, "$1");
         log("getUrlList[url]: \n" + resFallback);
-        return resFallback;
+        return _mcWrapUrl(resFallback);
     }
 }
 
@@ -178,20 +213,24 @@ function getUrlSearch(keyword, filtersJson) {
 
         // 1. Giải mã filtersJson lấy trang đúng chuẩn hàm gốc
         if (filtersJson) {
-            var fixedJson = filtersJson
-                .replace(/([{,])\s*([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-                .replace(/:,/g, ':');
+            if (typeof filtersJson === "number") {
+                page = filtersJson || 1;
+            } else {
+                var fixedJson = String(filtersJson)
+                    .replace(/([{,])\s*([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/:,/g, ':');
 
-            try {
-                var filters = JSON.parse(fixedJson);
-                page = parseInt(filters.page) || 1;
-            } catch (jsonErr) {}
+                try {
+                    var filters = JSON.parse(fixedJson);
+                    page = parseInt(filters.page) || 1;
+                } catch (jsonErr) {}
+            }
         }
 
         var encodedKeyword = encodeURIComponent(keyword || "");
         var resultUrl = BASEURL;
 
-        // 2. Tạo đường dẫn tìm kiếm theo cấu trúc /search/{page}?q=
+        // 2. Tạo đường dẫn tìm kiếm theo cấu trúc /?s=
         if (page > 1) {
             resultUrl += "/page/" + page + "/?s=" + encodedKeyword;
         } else {
@@ -200,14 +239,14 @@ function getUrlSearch(keyword, filtersJson) {
 
         var finalUrl = resultUrl.replace(/([^:]\/)\/+/g, "$1");
         log("getUrlSearch[url]: \n" + finalUrl);
-        return finalUrl;
+        return _mcWrapUrl(finalUrl);
 
     } catch (e) {
         log("getUrlSearch[err]:\n " + e);
-        var fallback = BASEURL + "/search?q=" + encodeURIComponent(keyword || "");
+        var fallback = BASEURL + "/?s=" + encodeURIComponent(keyword || "");
         var resFallback = fallback.replace(/([^:]\/)\/+/g, "$1");
         log("getUrlSearch[url]: \n" + resFallback);
-        return resFallback;
+        return _mcWrapUrl(resFallback);
     }
 }
 
@@ -215,10 +254,11 @@ function getUrlDetail(slug) {
     try {
         log("getUrlDetail[url]: \n" + slug);
         if (!slug) return "";
-        if (slug.indexOf('http') === 0) return slug;
-        var resUrl = BASEURL + "/" + slug;
+        var cleanSlug = _mcUnwrapUrl(slug);
+        if (cleanSlug.indexOf('http') === 0) return _mcWrapUrl(cleanSlug);
+        var resUrl = BASEURL + (cleanSlug.indexOf("/") === 0 ? "" : "/") + cleanSlug;
         log("getUrlDetail[url]: \n" + resUrl);
-        return resUrl;
+        return _mcWrapUrl(resUrl);
     } catch (e) {
         log("getUrlDetail[err]:\n " + e);
         return "";
@@ -228,7 +268,7 @@ function getUrlDetail(slug) {
 function getUrlCategories() {
     try {
         log("getUrlCategories[url]: \n" + BASEURL);
-        return BASEURL;
+        return _mcWrapUrl(BASEURL);
     } catch (e) {
         log("getUrlCategories[err]:\n " + e);
         return "";
@@ -258,6 +298,9 @@ function getUrlYears() {
 // =============================================================================
 function parseListResponse(html, $url) {
     try {
+        var ensured = _mcEnsureHtml(html, $url);
+        html = ensured.html;
+        $url = ensured.url;
         log("parseListResponse[url]: \n" + $url);
         var items = [];
 
@@ -374,9 +417,9 @@ function parseListResponse(html, $url) {
     }
 }
 
-function parseSearchResponse(html) {
+function parseSearchResponse(html, $url) {
     try {
-        return parseListResponse(html);
+        return parseListResponse(html, $url);
     } catch (e) {
         log("parseSearchResponse[err]:\n " + e);
         return JSON.stringify({
@@ -451,6 +494,9 @@ var cachedMovieDetailId = "";
 
 function parseMovieDetail(html, url) {
     try {
+        var ensured = _mcEnsureHtml(html, url);
+        html = ensured.html;
+        url = ensured.url;
         log("parseMovieDetail[url]: \n" + url);
         
         // ĐÃ SỬA: Kiểm tra bằng nội dung chuỗi. Nếu là JSON thì chắc chắn là Lượt 2 (extra)
@@ -502,25 +548,43 @@ function parseMovieDetail(html, url) {
             
             quality = _$(html).find('span.bg-yellow-500').text().trim();
             
-            var viewmv = _$(html).find(".btn-stream-link").attr("href");
-            var res = httpRequest(viewmv, {
-                method: "GET"
-            });
-            //console.log("raw:\n" + res.body)
+            var viewmv = _$(html).find(".btn-stream-link").attr("href") || "";
+            if (viewmv && viewmv.indexOf("http") !== 0) {
+                viewmv = BASEURL + (viewmv.indexOf("/") === 0 ? "" : "/") + viewmv;
+            }
             var servers = [];
             var episodes = [];
-            var $doc = _$(res.body)
-            $doc.find(".list-episode a").each(function(){
-              episodes.push({
-                id: this.attr("href"),
-                name: "Tập " + this.text(),
-                slug: "tap-" + this.text()
-              })
-            })
+            if (viewmv) {
+                var res = httpRequest(viewmv, {
+                    method: "GET",
+                    headers: {
+                        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+                        "Referer": url || (BASEURL + "/")
+                    }
+                });
+                var $doc = _$((res && res.body) ? res.body : "");
+                $doc.find(".list-episode a").each(function(){
+                    var epHref = this.attr("href");
+                    if (!epHref) return;
+                    var epName = String(this.text() || "").trim() || "Full";
+                    episodes.push({
+                        id: _mcWrapUrl(epHref),
+                        name: /^tập\s/i.test(epName) ? epName : ("Tập " + epName),
+                        slug: "tap-" + epName
+                    });
+                });
+                if (episodes.length === 0) {
+                    episodes.push({
+                        id: _mcWrapUrl(viewmv),
+                        name: "Tập Full",
+                        slug: "tap-full"
+                    });
+                }
+            }
             servers.push({
               name: "Servers",
               episodes: episodes
-            })
+            });
           console.log("servers:\n" + JSON.stringify(servers))
         return JSON.stringify({
             id: id, 
@@ -644,6 +708,9 @@ function _mcResolveStreamc(embedUrl) {
 
 function parseDetailResponse(html, url) {
     try {
+        var ensured = _mcEnsureHtml(html, url);
+        html = ensured.html;
+        url = ensured.url;
         log("parseDetailResponse[url]: \n" + url);
 
         /* 1. Ưu tiên giải mã trực tiếp embed*.streamc.xyz (không cần WebView/Sniffer!) */
@@ -670,7 +737,12 @@ function parseDetailResponse(html, url) {
                 });
             }
             var iframeMatch = html.match(/<iframe[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-            var fallbackTarget = (iframeMatch && iframeMatch[1]) ? iframeMatch[1] : String(url || "").split("|")[0];
+            var dataLinkMatch = html.match(/data-link=["'](https?:\/\/[^"']+)["']/i);
+            var fallbackTarget = (streamcMatch && streamcMatch[1])
+                ? streamcMatch[1]
+                : ((dataLinkMatch && dataLinkMatch[1])
+                    ? dataLinkMatch[1]
+                    : ((iframeMatch && iframeMatch[1]) ? iframeMatch[1] : String(url || "").split("|")[0]));
             return JSON.stringify({
                 url: fallbackTarget,
                 isEmbed: true,
@@ -823,7 +895,7 @@ function parseYearsResponse(html) { return "[]"; }
 function getLISTmenu() {
     return `
 /danh-sach/phim-le@@Phim Lẻ
-/danh-sach/phim-Bộ@@Phim Bộ
+/danh-sach/phim-bo@@Phim Bộ
 /the-loai/hanh-dong@@Hành Động
 /the-loai/tinh-cam@@Tình Cảm
 /the-loai/hai-huoc@@Hài Hước
