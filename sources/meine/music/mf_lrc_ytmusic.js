@@ -306,8 +306,8 @@ async function getLyric(item) {
 }
 
 module.exports = {
-  platform: "YouTube Music Synced Lyrics (ELRC)",
-  version: "1.1.0",
+  platform: "LyricFind",
+  version: "1.2.0",
   author: "Meine",
   srcUrl: "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music/mf_lrc_ytmusic.js",
   supportedSearchType: ["music", "lyric"],

@@ -705,30 +705,60 @@
     {
       "id": "meine.lyrics.mf_lrc_ytmusic",
       "kind": "meineMusic",
-      "name": "YouTube Music Synced Lyrics (Word-Sync theo videoId)",
+      "name": "LyricFind · Synced Lyrics (Word-Sync)",
       "category": "Lyrics",
       "isNSFW": false,
       "enabled": true,
       "config": {
         "key": "mf_lrc_ytmusic",
-        "name": "YouTube Music Synced Lyrics (Word-Sync theo videoId)",
+        "name": "LyricFind · Synced Lyrics (Word-Sync)",
         "engine": "musicfree",
         "role": "lyrics",
         "tab": "lyrics",
         "recommended": true,
-        "origin": "YouTube Music · SimpMusic / LyricFind",
-        "version": "1.1.1",
+        "origin": "LyricFind · YouTube Music",
+        "version": "1.2.0",
         "file": "mf_lrc_ytmusic.js",
         "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music/mf_lrc_ytmusic.js",
         "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
         "defaultKind": "music",
         "badges": [
+          "LyricFind",
           "Word-Sync",
-          "ELRC",
-          "Theo videoId"
+          "ELRC"
         ],
-        "description": "Lời đồng bộ từng chữ (ELRC) & mốc thời gian theo đúng videoId YouTube Music, lọc bỏ bản remix/live/podcast.",
+        "description": "Lời đồng bộ từng chữ (ELRC) & mốc thời gian LyricFind / YouTube Music theo videoId.",
         "homepage": "https://music.youtube.com",
+        "locale": "multi"
+      }
+    },
+    {
+      "id": "meine.lyrics.mf_lrc_musixmatch",
+      "kind": "meineMusic",
+      "name": "Musixmatch · RichSync & Synced LRC",
+      "category": "Lyrics",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "key": "mf_lrc_musixmatch",
+        "name": "Musixmatch · RichSync & Synced LRC",
+        "engine": "musicfree",
+        "role": "lyrics",
+        "tab": "lyrics",
+        "recommended": true,
+        "origin": "Musixmatch",
+        "version": "1.0.0",
+        "file": "mf_lrc_musixmatch.js",
+        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music/mf_lrc_musixmatch.js",
+        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
+        "defaultKind": "music",
+        "badges": [
+          "Musixmatch",
+          "RichSync",
+          "Word-Sync"
+        ],
+        "description": "Lời đồng bộ từng chữ (RichSync ELRC) & LRC từ Musixmatch cho nhạc Việt và quốc tế.",
+        "homepage": "https://www.musixmatch.com",
         "locale": "multi"
       }
     },

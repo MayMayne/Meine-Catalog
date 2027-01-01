@@ -507,21 +507,39 @@
     },
     {
       "key": "mf_lrc_ytmusic",
-      "name": "YouTube Music Synced Lyrics (Word-Sync theo videoId)",
+      "name": "LyricFind · Synced Lyrics (Word-Sync)",
       "engine": "musicfree",
       "role": "lyrics",
       "tab": "lyrics",
       "recommended": true,
-      "origin": "YouTube Music · SimpMusic / LyricFind",
-      "version": "1.1.0",
+      "origin": "LyricFind · YouTube Music",
+      "version": "1.2.0",
       "file": "mf_lrc_ytmusic.js",
       "badges": [
+        "LyricFind",
         "Word-Sync",
-        "ELRC",
-        "Theo videoId"
+        "ELRC"
       ],
-      "description": "Lời đồng bộ từng chữ (ELRC) & từng dòng thật, tra trực tiếp theo đúng videoId của YouTube Music qua SimpMusic + fallback cueRange gốc của YouTube Music (không trả text trơn).",
+      "description": "Lời đồng bộ từng chữ (ELRC) & mốc thời gian LyricFind / YouTube Music theo videoId.",
       "homepage": "https://music.youtube.com"
+    },
+    {
+      "key": "mf_lrc_musixmatch",
+      "name": "Musixmatch · RichSync & Synced LRC",
+      "engine": "musicfree",
+      "role": "lyrics",
+      "tab": "lyrics",
+      "recommended": true,
+      "origin": "Musixmatch",
+      "version": "1.0.0",
+      "file": "mf_lrc_musixmatch.js",
+      "badges": [
+        "Musixmatch",
+        "RichSync",
+        "Word-Sync"
+      ],
+      "description": "Lời đồng bộ từng chữ (RichSync ELRC) & LRC từ Musixmatch cho nhạc Việt và quốc tế.",
+      "homepage": "https://www.musixmatch.com"
     }
   ]
 }
