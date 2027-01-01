@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.short",
   "name": "Meine · Phim Ngắn (Shorts)",
-  "version": "5.50.2",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/phim-ngan.json",
   "passwordProtected": false,
   "design": {
@@ -686,7 +686,7 @@
         "version": "0.0.9",
         "nsfw": true,
         "defaultKind": "shorts",
-        "homepage": "https://vod.sooplive.co.kr",
+        "homepage": "https://m.sooplive.com",
         "locale": "zh"
       }
     },

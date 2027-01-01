@@ -146,35 +146,38 @@ async function search(query, page) {
   const rows = [];
   const seen = new Set();
 
-  // 1) Try exact matcher first (highest accuracy)
-  const mParams = { q_track: title };
-  if (artist) mParams.q_artist = artist;
-  const mb = await mxmGet("matcher.track.get", mParams);
-  const mt = mb?.track;
-  if (mt?.track_id && (mt.has_richsync || mt.has_subtitles)) {
-    const tid = String(mt.track_id);
-    seen.add(tid);
-    rows.push({
-      id: "mxm_" + tid,
-      trackId: tid,
-      title: String(mt.track_name || title),
-      artist: String(mt.artist_name || artist),
-      album: String(mt.album_name || ""),
-      duration: Math.round(Number(mt.track_length) || 0),
-      hasRich: Number(mt.has_richsync) || 0,
-      hasSub: Number(mt.has_subtitles) || 0
-    });
+  // 1) Try exact matcher first when title+artist are clearly separated
+  if (artist) {
+    const mb = await mxmGet("matcher.track.get", { q_track: title, q_artist: artist });
+    const mt = mb?.track;
+    if (mt?.track_id && (mt.has_richsync || mt.has_subtitles)) {
+      const tid = String(mt.track_id);
+      seen.add(tid);
+      rows.push({
+        id: "mxm_" + tid,
+        trackId: tid,
+        title: String(mt.track_name || title),
+        artist: String(mt.artist_name || artist),
+        album: String(mt.album_name || ""),
+        duration: Math.round(Number(mt.track_length) || 0),
+        hasRich: Number(mt.has_richsync) || 0,
+        hasSub: Number(mt.has_subtitles) || 0
+      });
+    }
   }
 
-  // 2) Supplement with track.search filtered to synced tracks
+  // 2) Search synced tracks by relevance (q_track_artist when unsplit; never sort by global rating!)
   const sParams = {
-    q_track: title,
     f_has_subtitles: "1",
-    s_track_rating: "desc",
     page_size: "8",
     page: "1"
   };
-  if (artist) sParams.q_artist = artist;
+  if (artist) {
+    sParams.q_track = title;
+    sParams.q_artist = artist;
+  } else {
+    sParams.q_track_artist = title;
+  }
   const sb = await mxmGet("track.search", sParams);
   const list = Array.isArray(sb?.track_list) ? sb.track_list : [];
   for (const wrap of list) {

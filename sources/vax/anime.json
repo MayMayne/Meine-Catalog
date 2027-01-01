@@ -4,8 +4,21 @@
   "name": "Meine Anime & Hoạt Hình 3D",
   "description": "Kho nguồn Anime Nhật Bản & Donghua 3D Vietsub/Thuyết minh đã kiểm tra sống 100%.",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-  "verifiedAt": "2026-12-11T00:50:09Z",
+  "verifiedAt": "2027-01-01",
   "plugins": [
+    {
+      "key": "kkphim_anime",
+      "id": "kkphim_anime",
+      "name": "KKPhim Hoạt Hình",
+      "version": "2.2",
+      "type": "ANIME",
+      "file": "kkphim_anime_plugin.js",
+      "baseUrl": "https://phimapi.com",
+      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/kkphim.png",
+      "author": "Meine",
+      "description": "Kho Anime & Hoạt Hình Vietsub/Lồng Tiếng tốc độ cao từ API KKPhim.",
+      "isNSFW": false
+    },
     {
       "key": "animehay",
       "id": "animehay",
@@ -124,19 +137,6 @@
       "isNSFW": false
     },
     {
-      "key": "anizone",
-      "id": "anizone",
-      "name": "AniZone",
-      "version": "1.0.1",
-      "type": "ANIME",
-      "file": "anizone_plugin.js",
-      "baseUrl": "https://anizone.to",
-      "iconUrl": "https://anizone.to/favicon.ico",
-      "author": "alokillgtv",
-      "description": "Anime chất lượng cao ưu tiên phụ đề Vietsub & English.",
-      "isNSFW": false
-    },
-    {
       "key": "megaplay",
       "id": "megaplay",
       "name": "MegaPlay Anime",
@@ -199,19 +199,6 @@
       "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hoathinh2.png",
       "author": "alokillgtv",
       "description": "Kho Donghua 3D & hoạt hình Trung Quốc Full HD ổn định.",
-      "isNSFW": false
-    },
-    {
-      "key": "hoathinh3",
-      "id": "hoathinh3",
-      "name": "Hoạt Hình 3D · Server 3",
-      "version": "1.0.1",
-      "type": "ANIME",
-      "file": "hoathinh3_plugin.js",
-      "baseUrl": "https://fptplay.vn",
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hoathinh3.png",
-      "author": "vax",
-      "description": "Tuyển tập hoạt hình 3D, tu tiên & Anime cập nhật nhanh.",
       "isNSFW": false
     },
     {

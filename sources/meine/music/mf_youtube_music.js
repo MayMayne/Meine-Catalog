@@ -360,99 +360,10 @@ function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, c
   return { ok: true, score: Math.max(0, score) };
 }
 
-function pickValidSCTranscoding(tr) {
-  if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") return null;
-  var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
-  var hlsMp4 = null;
-  for (var j = 0; j < tcs.length; j++) {
-    var tc = tcs[j];
-    if (!tc || !tc.url || tc.snipped) continue;
-    var uLow = String(tc.url).toLowerCase();
-    if (uLow.indexOf("/preview/") >= 0 || uLow.indexOf("encrypted") >= 0) continue;
-    var proto = String((tc.format && tc.format.protocol) || "").toLowerCase();
-    var mime = String((tc.format && tc.format.mime_type) || "").toLowerCase();
-    if (proto.indexOf("encrypted") >= 0 || mime.indexOf("ogg") >= 0 || mime.indexOf("opus") >= 0) continue;
-    if (proto === "progressive") return tc;
-    if (!hlsMp4 && proto === "hls" && mime.indexOf("audio/mp4") >= 0 && mime.indexOf("mpegurl") < 0) hlsMp4 = tc;
-  }
-  return hlsMp4;
-}
-
-async function getSCClientId() {
-  try {
-    if (typeof __nativeSoundCloudClientID === "function") {
-      var n = __nativeSoundCloudClientID();
-      if (n) { cachedSCClientId = String(n); return cachedSCClientId; }
-    }
-    if (typeof globalThis !== "undefined" && globalThis.__scClientId) {
-      cachedSCClientId = String(globalThis.__scClientId);
-      return cachedSCClientId;
-    }
-  } catch (e) {}
-  if (cachedSCClientId) return cachedSCClientId;
-  try {
-    var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 5500 });
-    var scripts = String(htmlRes.data || "").match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[^"']+\.js/g) || [];
-    var tail = scripts.slice(-4).reverse();
-    for (var i = 0; i < tail.length; i++) {
-      try {
-        var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 4500 });
-        var m = String(jsRes.data || "").match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{24,40})["']/);
-        if (m && m[1]) { cachedSCClientId = m[1]; return cachedSCClientId; }
-      } catch (e) {}
-    }
-  } catch (e) {}
-  return null;
-}
-
-async function resolveViaSoundCloudFull(title, artist, targetDur) {
-  var cid = await getSCClientId();
-  if (!cid) return null;
-  var cTitle = cleanSongTitle(title, artist);
-  var q = cleanText(cTitle + " " + artist);
-  try {
-    var res = await axios.get("https://api-v2.soundcloud.com/search/tracks", {
-      params: { q: q, limit: 12, client_id: cid },
-      headers: { "User-Agent": DESKTOP_UA },
-      timeout: 6500
-    });
-    var col = (res.data && Array.isArray(res.data.collection)) ? res.data.collection : [];
-    var best = null, bestScore = -999;
-    for (var i = 0; i < col.length; i++) {
-      var tr = col[i];
-      var pick = pickValidSCTranscoding(tr);
-      if (!pick) continue;
-      var durSec = Math.round(Number(tr.duration || 0) / 1000);
-      if (durSec < 45 || durSec > 900) continue;
-      var candTitle = cleanText(tr.title || "");
-      var candArtist = cleanText((tr.user && tr.user.username) || "");
-      var check = verifyTrackIdentity4Gate(cTitle, artist, targetDur, candTitle, candArtist, durSec);
-      if (!check.ok) continue;
-      if (check.score > bestScore) {
-        bestScore = check.score;
-        best = { tc: pick, title: candTitle, artist: candArtist, duration: durSec };
-      }
-    }
-    if (!best || bestScore < 60) return null;
-    var sep = best.tc.url.indexOf("?") >= 0 ? "&" : "?";
-    var sr = await axios.get(best.tc.url + sep + "client_id=" + encodeURIComponent(cid), { headers: { "User-Agent": DESKTOP_UA }, timeout: 6000 });
-    if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
-      return {
-        url: String(sr.data.url),
-        headers: { "User-Agent": DESKTOP_UA },
-        matchedTitle: best.title,
-        matchedArtist: best.artist,
-        matchedDuration: best.duration
-      };
-    }
-  } catch (e) {}
-  return null;
-}
-
 module.exports = {
   platform: "YouTube Music",
   author: "Meine Audio Team",
-  version: "1.0.3",
+  version: "1.0.5",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 

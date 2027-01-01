@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.novel",
   "name": "Meine · Truyện Chữ",
-  "version": "5.50.2",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/truyen-chu.json",
   "passwordProtected": false,
   "design": {
@@ -621,25 +621,6 @@
       }
     },
     {
-      "id": "vbook-da20c8893f",
-      "kind": "vbookJS",
-      "name": "xinyushuwu",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": false,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/xinyushuwu/plugin.zip",
-        "sourceURL": "https://m.xinyushuwu2.com",
-        "baseURL": "https://m.xinyushuwu2.com",
-        "pluginType": "novel",
-        "pluginName": "xinyushuwu",
-        "locale": "vi",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang xinyushuwu. tác giả hajljnopera mà xóa rồi, dat-bi sửa"
-      }
-    },
-    {
       "id": "vbook-025ce3a467",
       "kind": "vbookJS",
       "name": "Wattpad - Tiếng Việt (1)",
@@ -971,8 +952,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/madokalb112/vbook-ext@main/truyenyy/plugin.zip",
-        "sourceURL": "https://truyenyy.co",
-        "baseURL": "https://truyenyy.co",
+        "sourceURL": "https://truyenyy.online",
+        "baseURL": "https://truyenyy.online",
         "pluginType": "novel",
         "pluginName": "TruyenYY",
         "locale": "vi",
@@ -1093,25 +1074,6 @@
         "defaultKind": "novel",
         "nsfw": false,
         "description": "Wetruyen — đọc truyện chữ tiếng Việt online miễn phí: Tiên Hiệp, Kiếm Hiệp, Ngôn Tình, Xuyên Không, Huyền Huyễn, Đô Thị... Tìm kiếm, chi tiết, mục lục phân trang và nội dung chương lấy từ HTML tĩnh của wetruyen.com."
-      }
-    },
-    {
-      "id": "vbook-5ab961d0c9",
-      "kind": "vbookJS",
-      "name": "ILWXS",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/Evamirion/vbook-ext@main/ilwxs/ilwxs.zip",
-        "sourceURL": "https://www.ilwxs.com",
-        "baseURL": "https://www.ilwxs.com",
-        "pluginType": "chinese_novel",
-        "pluginName": "ILWXS",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Nguồn ILWXS (https://www.ilwxs.com)"
       }
     },
     {
@@ -1321,25 +1283,6 @@
         "defaultKind": "novel",
         "nsfw": false,
         "description": "Đọc truyện dịch, tiên hiệp, huyền huyễn."
-      }
-    },
-    {
-      "id": "vbook-5f149a958c",
-      "kind": "vbookJS",
-      "name": "SachHayOnline",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/sachhayonline.zip",
-        "sourceURL": "https://www.sachhayonline.com",
-        "baseURL": "https://www.sachhayonline.com",
-        "pluginType": "novel",
-        "pluginName": "SachHayOnline",
-        "locale": "vi",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang sachhayonline.com"
       }
     },
     {
@@ -1970,25 +1913,6 @@
       }
     },
     {
-      "id": "vbook-cc5fb1c691",
-      "kind": "vbookJS",
-      "name": "lwxs",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/SoulGodEve9x9/Vbook-ext@Nahona/lwxs.zip",
-        "sourceURL": "https://www.ilwxs.com",
-        "baseURL": "https://www.ilwxs.com",
-        "pluginType": "novel",
-        "pluginName": "lwxs",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang lwxs"
-      }
-    },
-    {
       "id": "vbook-23b9519c7d",
       "kind": "vbookJS",
       "name": "Novel Next",
@@ -2176,25 +2100,6 @@
         "defaultKind": "novel",
         "nsfw": false,
         "description": "Nguồn QuanBen (https://quanben.io)"
-      }
-    },
-    {
-      "id": "vbook-75359c36d1",
-      "kind": "vbookJS",
-      "name": "uushuk",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/uushuk/plugin.zip",
-        "sourceURL": "https://www.uushuk.com",
-        "baseURL": "https://www.uushuk.com",
-        "pluginType": "novel",
-        "pluginName": "uushuk",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện chữ Trung trên uu书库"
       }
     },
     {
@@ -2578,25 +2483,6 @@
       }
     },
     {
-      "id": "vbook-836e8eec14",
-      "kind": "vbookJS",
-      "name": "kanshuwu",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/kanshuwu.zip",
-        "sourceURL": "https://www.shuwukan.com",
-        "baseURL": "https://www.shuwukan.com",
-        "pluginType": "novel",
-        "pluginName": "kanshuwu",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang http://www.kanshuwu.org"
-      }
-    },
-    {
       "id": "vbook-bd79effce7",
       "kind": "vbookJS",
       "name": "Chuangshi QQ",
@@ -2700,8 +2586,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/07br/plugin.zip",
-        "sourceURL": "https://www.bqg941.xyz",
-        "baseURL": "https://www.bqg941.xyz",
+        "sourceURL": "https://www.bqg727.cc",
+        "baseURL": "https://www.bqg727.cc",
         "pluginType": "novel",
         "pluginName": "07br",
         "locale": "zh",
@@ -2738,8 +2624,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/qmbook/plugin.zip",
-        "sourceURL": "https://m.bqg693.cc",
-        "baseURL": "https://m.bqg693.cc",
+        "sourceURL": "https://m.bqg807.xyz",
+        "baseURL": "https://m.bqg807.xyz",
         "pluginType": "novel",
         "pluginName": "qmbook",
         "locale": "zh",
@@ -2996,25 +2882,6 @@
       }
     },
     {
-      "id": "vbook-08c67cf8df",
-      "kind": "vbookJS",
-      "name": "haitanglin",
-      "category": "Truyện chữ",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/hajljnopera/vbook-ext@main/haitanglin/plugin.zip",
-        "sourceURL": "https://www.haitanglin.com",
-        "baseURL": "https://www.haitanglin.com",
-        "pluginType": "novel",
-        "pluginName": "haitanglin",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang https://www.haitanglin.com"
-      }
-    },
-    {
       "id": "vbook-52ade1a4c5",
       "kind": "vbookJS",
       "name": "TruyệnHD",
@@ -3148,25 +3015,6 @@
       }
     },
     {
-      "id": "vbook-aea4587944",
-      "kind": "vbookJS",
-      "name": "po18gv",
-      "category": "Truyện chữ",
-      "isNSFW": true,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/Moleys/vbook-ext@main/po18gv/plugin.zip",
-        "sourceURL": "https://www.po18gv.vip",
-        "baseURL": "https://www.po18gv.vip",
-        "pluginType": "novel",
-        "pluginName": "po18gv",
-        "locale": "zh",
-        "defaultKind": "novel",
-        "nsfw": true,
-        "description": "Đọc truyện trên trang https://www.po18gv.vip"
-      }
-    },
-    {
       "id": "vbook-4c1f721922",
       "kind": "vbookJS",
       "name": "Syosetu R18",
@@ -3223,7 +3071,7 @@
         "version": "0.0.13",
         "nsfw": true,
         "defaultKind": "novel",
-        "homepage": "https://155.fun",
+        "homepage": "https://www.heiliao88.com",
         "locale": "zh"
       }
     },

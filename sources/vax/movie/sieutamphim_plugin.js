@@ -7,7 +7,7 @@
 var iddomain = "sieutamphim";
 NEWDOMAIN = true;
 
-var BASE_URL = "https://www.sieutamphim.cloud";
+var BASE_URL = "https://www.sieutamphim.xyz";
 var popup_html = "";
 
 // UA desktop/mobile dùng chung

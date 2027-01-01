@@ -104,17 +104,6 @@
       "locale": "vi_VN"
     },
     {
-      "name": "xinyushuwu",
-      "author": "B",
-      "path": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/xinyushuwu/plugin.zip",
-      "version": 5,
-      "source": "https://m.xinyushuwu2.com",
-      "icon": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/xinyushuwu/icon.png",
-      "description": "Đọc truyện trên trang xinyushuwu. tác giả hajljnopera mà xóa rồi, dat-bi sửa",
-      "type": "chinese_novel",
-      "locale": "vi-VN"
-    },
-    {
       "name": "Wattpad - Tiếng Việt",
       "author": "Meo",
       "path": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/wattpad_tieng_viet.zip",
@@ -317,7 +306,7 @@
       "author": "madokalb112",
       "path": "https://cdn.jsdelivr.net/gh/madokalb112/vbook-ext@main/truyenyy/plugin.zip",
       "version": 2,
-      "source": "https://truyenyy.co",
+      "source": "https://truyenyy.online",
       "icon": "https://cdn.jsdelivr.net/gh/madokalb112/vbook-ext@main/truyenyy/icon.png",
       "description": "Doc truyen chu tren TruyenYY",
       "type": "novel",
@@ -388,17 +377,6 @@
       "description": "Wetruyen — đọc truyện chữ tiếng Việt online miễn phí: Tiên Hiệp, Kiếm Hiệp, Ngôn Tình, Xuyên Không, Huyền Huyễn, Đô Thị... Tìm kiếm, chi tiết, mục lục phân trang và nội dung chương lấy từ HTML tĩnh của wetruyen.com.",
       "type": "novel",
       "locale": "vi_VN"
-    },
-    {
-      "name": "ILWXS",
-      "author": "Evamirion",
-      "path": "https://cdn.jsdelivr.net/gh/Evamirion/vbook-ext@main/ilwxs/ilwxs.zip",
-      "version": 1,
-      "source": "https://www.ilwxs.com",
-      "icon": "",
-      "description": "Nguồn ILWXS (https://www.ilwxs.com)",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
     },
     {
       "name": "TruyenC",
@@ -518,17 +496,6 @@
       "source": "https://tangthuvien.org",
       "icon": "https://cdn.jsdelivr.net/gh/alexsonxxx/vbook@main/extensions/tangthuvien/icon.png",
       "description": "Đọc truyện dịch, tiên hiệp, huyền huyễn.",
-      "type": "novel",
-      "locale": "vi_VN"
-    },
-    {
-      "name": "SachHayOnline",
-      "author": "fusornat",
-      "path": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/sachhayonline.zip",
-      "version": 2,
-      "source": "https://www.sachhayonline.com",
-      "icon": "https://cdn.jsdelivr.net/gh/lethituyen/vbooks-extension@master/sachhayonline/icon.png",
-      "description": "Đọc truyện trên trang sachhayonline.com",
       "type": "novel",
       "locale": "vi_VN"
     },
@@ -907,17 +874,6 @@
       "locale": "vi_VN"
     },
     {
-      "name": "lwxs",
-      "author": "Nahona",
-      "path": "https://cdn.jsdelivr.net/gh/SoulGodEve9x9/Vbook-ext@Nahona/lwxs.zip",
-      "version": 2,
-      "source": "https://www.ilwxs.com",
-      "icon": "http://www.pi12345.com/favicon.ico",
-      "description": "Đọc truyện trên trang lwxs",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
       "name": "Novel Next",
       "author": "duongden",
       "path": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_EN/novelnext/plugin.zip",
@@ -1039,17 +995,6 @@
       "locale": "zh_CN"
     },
     {
-      "name": "uushuk",
-      "author": "B",
-      "path": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/uushuk/plugin.zip",
-      "version": 1,
-      "source": "https://www.uushuk.com",
-      "icon": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/uushuk/icon.png",
-      "description": "Đọc truyện chữ Trung trên uu书库",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
       "name": "Hetushu 和图书",
       "author": "Nhocconsr",
       "path": "https://cdn.jsdelivr.net/gh/lethituyen/vbooks-extension@master/hetushu/plugin.zip",
@@ -1090,17 +1035,6 @@
       "source": "https://ixdzs.tw/",
       "icon": "https://cdn.jsdelivr.net/gh/BaoBao666888/ext-vbook-w@main/ixdzs/icon.png",
       "description": "Đọc truyện trên ixdzs.tw",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
-      "name": "po18gv",
-      "author": "Moleys",
-      "path": "https://cdn.jsdelivr.net/gh/Moleys/vbook-ext@main/po18gv/plugin.zip",
-      "version": 1,
-      "source": "https://www.po18gv.vip",
-      "icon": "https://cdn.jsdelivr.net/gh/Moleys/vbook-ext@main/po18gv/icon.png",
-      "description": "Đọc truyện trên trang https://www.po18gv.vip",
       "type": "chinese_novel",
       "locale": "zh_CN"
     },
@@ -1303,17 +1237,6 @@
       "locale": "zh_CN"
     },
     {
-      "name": "kanshuwu",
-      "author": "B",
-      "path": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/vbook/kanshuwu.zip",
-      "version": 2,
-      "source": "https://www.shuwukan.com",
-      "icon": "https://cdn.jsdelivr.net/gh/dat-bi/ext-vbook@main/extensions/kanshuwu/icon.png",
-      "description": "Đọc truyện trên trang http://www.kanshuwu.org",
-      "type": "chinese_novel",
-      "locale": "zh_CN"
-    },
-    {
       "name": "Chuangshi QQ",
       "author": "madokalb112",
       "path": "https://cdn.jsdelivr.net/gh/madokalb112/vbook-ext@main/m.chuangshi.qq.com/plugin.zip",
@@ -1373,7 +1296,7 @@
       "author": "Đường đen",
       "path": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/07br/plugin.zip",
       "version": 9,
-      "source": "https://www.bqg941.xyz",
+      "source": "https://www.bqg727.cc",
       "icon": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/07br/icon.png",
       "description": "Đọc truyện trên trang 07br",
       "type": "chinese_novel",
@@ -1395,7 +1318,7 @@
       "author": "Đường đen",
       "path": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/qmbook/plugin.zip",
       "version": 6,
-      "source": "https://m.bqg693.cc",
+      "source": "https://m.bqg807.xyz",
       "icon": "https://cdn.jsdelivr.net/gh/duongden/vbook@main/Novel_Zh/qmbook/icon.png",
       "description": "Đọc truyện trên trang qmbook",
       "type": "chinese_novel",
@@ -1544,17 +1467,6 @@
       "description": "Đọc sách trên trang piaotianapp.com",
       "type": "chinese_novel",
       "locale": "zh_CN"
-    },
-    {
-      "name": "haitanglin",
-      "author": "hajljnopera",
-      "path": "https://cdn.jsdelivr.net/gh/hajljnopera/vbook-ext@main/haitanglin/plugin.zip",
-      "version": 2,
-      "source": "https://www.haitanglin.com",
-      "icon": "https://cdn.jsdelivr.net/gh/hajljnopera/vbook-ext@main/haitanglin/icon.png",
-      "description": "Đọc truyện trên trang https://www.haitanglin.com",
-      "type": "novel",
-      "locale": "vi_VN"
     },
     {
       "name": "TruyệnHD",

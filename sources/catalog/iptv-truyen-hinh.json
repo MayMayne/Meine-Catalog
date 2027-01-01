@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.iptv",
   "name": "Meine · IPTV & Truyền Hình",
-  "version": "5.47.1",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/iptv-truyen-hinh.json",
   "passwordProtected": false,
   "design": {
@@ -102,8 +102,8 @@
         "version": "1.16.1",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://gavangtv.page",
-        "sourceURL": "https://gavangtv.page",
+        "baseURL": "https://gavangtv.agency",
+        "sourceURL": "https://gavangtv.agency",
         "description": "Trực tiếp bóng đá, thể thao & sự kiện trực tuyến chất lượng HD.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vaxlive.png",
         "locale": "vi"
@@ -174,7 +174,7 @@
         "version": "0.0.7",
         "nsfw": true,
         "defaultKind": "cinema",
-        "homepage": "https://www.sooplive.co.kr",
+        "homepage": "https://m.sooplive.com",
         "locale": "vi"
       }
     },

@@ -1,104 +1,68 @@
 {
   "schema": "meine.music.repo.v2",
   "category": "music",
-  "name": "Meine Nhạc (Chỉ Nguồn Phát Trực Tiếp Thật)",
-  "description": "Chỉ giữ các nguồn phát thẳng luồng audio thật từ chính nền tảng đó (không BXH giả, không tìm chéo nguồn khác làm lệch thời lượng/lyrics).",
+  "name": "Meine Nhạc (100% Nguồn Phát Thật Trực Tiếp)",
+  "description": "Mọi nguồn đều ghi đúng tên nền tảng phát audio thật — bỏ hoàn toàn nguồn BXH giả và nguồn phát chéo.",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
-  "verifiedAt": "2026-12-31",
+  "verifiedAt": "2027-01-01",
   "plugins": [
     {
       "key": "youtube_music_vn",
-      "name": "YouTube Music (Audio Trực Tiếp)",
+      "name": "YouTube Music",
       "engine": "musicfree",
       "role": "audio",
       "tab": "recommended",
       "recommended": true,
-      "origin": "Direct · YouTube",
-      "version": "1.0.4",
+      "origin": "Direct · YouTube Music",
+      "version": "1.0.5",
       "file": "mf_youtube_music.js",
       "badges": [
         "Direct Audio",
-        "V-Pop / Global",
+        "YouTube Music",
         "Full Track"
       ],
-      "description": "Tìm bài hát trực tiếp trên YouTube Music / YouTube và phát thẳng audio từ đúng videoId gốc (không tráo sang nguồn khác).",
+      "description": "Tìm và phát thẳng luồng audio trực tiếp từ YouTube Music (đúng videoId gốc, không tráo nguồn).",
       "homepage": "https://music.youtube.com"
     },
     {
       "key": "mf_soundcloud_full",
-      "name": "SoundCloud Full-Track (Direct HLS)",
+      "name": "SoundCloud",
       "engine": "musicfree",
       "role": "audio",
       "tab": "recommended",
       "recommended": true,
       "origin": "Direct · SoundCloud",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "file": "mf_soundcloud_full.js",
       "badges": [
         "Direct HLS",
-        "V-Pop / Indie",
-        "No Preview"
+        "SoundCloud",
+        "Full Track"
       ],
       "description": "Phát thẳng luồng audio đầy đủ từ SoundCloud (lọc bỏ bản Go+ preview 30s).",
       "homepage": "https://soundcloud.com"
     },
     {
       "key": "mf_jiosaavn_320k",
-      "name": "JioSaavn 320k AAC (Direct)",
+      "name": "JioSaavn (320k AAC)",
       "engine": "musicfree",
       "role": "audio",
       "tab": "international",
       "recommended": true,
       "origin": "Direct · JioSaavn",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "mf_jiosaavn_320k.js",
       "badges": [
         "320k AAC",
-        "Direct",
+        "JioSaavn",
         "Global"
       ],
-      "description": "Phát thẳng nhạc quốc tế, US-UK & Pop chất lượng 320kbps AAC trọn bài từ CDN JioSaavn.",
+      "description": "Phát thẳng nhạc quốc tế & Pop chất lượng 320kbps AAC trọn bài từ CDN JioSaavn.",
       "homepage": "https://www.jiosaavn.com"
     },
     {
-      "key": "mf_bilibili_music",
-      "name": "Bilibili Audio (Direct M4A)",
-      "engine": "musicfree",
-      "role": "audio",
-      "tab": "lossless",
-      "recommended": true,
-      "origin": "Direct · Bilibili",
-      "version": "1.0.1",
-      "file": "mf_bilibili_music.js",
-      "badges": [
-        "Full M4A",
-        "Direct",
-        "Anime / C-Pop"
-      ],
-      "description": "Phát thẳng luồng DASH M4A từ Bilibili — mạnh cho Anime OST, J-Pop, C-Pop, K-Pop & cover V-Pop.",
-      "homepage": "https://www.bilibili.com/audio/home"
-    },
-    {
-      "key": "mf_hearthis_edm",
-      "name": "Hearthis.at 320k (Direct MP3)",
-      "engine": "musicfree",
-      "role": "audio",
-      "tab": "radio",
-      "recommended": true,
-      "origin": "Direct · Hearthis",
-      "version": "1.0.0",
-      "file": "mf_hearthis_edm.js",
-      "badges": [
-        "320k MP3",
-        "Direct",
-        "EDM / Remix"
-      ],
-      "description": "Phát thẳng Vinahouse, Remix Việt, EDM & Deep House 320kbps MP3 từ Hearthis.at.",
-      "homepage": "https://hearthis.at"
-    },
-    {
       "key": "audius",
-      "name": "Audius Hi-Fi 320k (Direct)",
+      "name": "Audius (320k MP3)",
       "engine": "native",
       "role": "audio",
       "tab": "international",
@@ -107,15 +71,51 @@
       "version": "1.0.0",
       "badges": [
         "320k MP3",
-        "Direct",
+        "Audius",
         "Indie / EDM"
       ],
-      "description": "Phát thẳng 320kbps MP3 trọn bài từ mạng Audius — không preview 30s, không quảng cáo.",
+      "description": "Phát thẳng 320kbps MP3 trọn bài từ mạng Audius — không preview 30s.",
       "homepage": "https://audius.co"
     },
     {
+      "key": "mf_bilibili_music",
+      "name": "Bilibili Audio (M4A)",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "lossless",
+      "recommended": true,
+      "origin": "Direct · Bilibili",
+      "version": "1.0.1",
+      "file": "mf_bilibili_music.js",
+      "badges": [
+        "Direct M4A",
+        "Bilibili",
+        "Anime / C-Pop / Cover"
+      ],
+      "description": "Phát thẳng luồng DASH M4A từ Bilibili — mạnh cho Anime OST, J-Pop, C-Pop, K-Pop & cover V-Pop.",
+      "homepage": "https://www.bilibili.com/audio/home"
+    },
+    {
+      "key": "mf_hearthis_edm",
+      "name": "Hearthis.at (320k EDM & Remix)",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "radio",
+      "recommended": true,
+      "origin": "Direct · Hearthis.at",
+      "version": "1.0.0",
+      "file": "mf_hearthis_edm.js",
+      "badges": [
+        "320k MP3",
+        "Hearthis.at",
+        "EDM / Remix"
+      ],
+      "description": "Phát thẳng Vinahouse, Remix Việt, EDM & Deep House 320kbps MP3 từ Hearthis.at.",
+      "homepage": "https://hearthis.at"
+    },
+    {
       "key": "mf_vn_radio",
-      "name": "Radio Việt Nam 24/7 (Direct Live)",
+      "name": "RadioBrowser · Radio Việt Nam 24/7",
       "engine": "musicfree",
       "role": "audio",
       "tab": "radio",
@@ -125,11 +125,47 @@
       "file": "mf_vn_radio.js",
       "badges": [
         "Live 24/7",
-        "Bolero",
+        "RadioBrowser",
         "VOV VN"
       ],
-      "description": "Phát thẳng hơn 35 kênh radio & nhạc sống Việt Nam 24/7 (VOV, Bolero, Acoustic, Lofi).",
-      "homepage": "https://vov.vn"
+      "description": "Phát thẳng hơn 35 kênh radio trực tuyến Việt Nam 24/7 (VOV, Bolero, Acoustic, Lofi) qua RadioBrowser.",
+      "homepage": "https://www.radio-browser.info"
+    },
+    {
+      "key": "mf_spacedj",
+      "name": "SpaceDJ (Club & Electronic MP3)",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "radio",
+      "recommended": false,
+      "origin": "Direct · SpaceDJ",
+      "version": "1.0.0",
+      "file": "mf_spacedj.js",
+      "badges": [
+        "Direct MP3",
+        "SpaceDJ",
+        "DJ / Club"
+      ],
+      "description": "Phát thẳng nhạc DJ, Club Mix & Electronic trực tiếp từ máy chủ SpaceDJ.",
+      "homepage": "https://www.spacedj.cn"
+    },
+    {
+      "key": "mf_cctv",
+      "name": "CCTV Music (Live HLS)",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "international",
+      "recommended": false,
+      "origin": "Direct · CCTV",
+      "version": "1.0.0",
+      "file": "mf_cctv.js",
+      "badges": [
+        "Direct HLS",
+        "CCTV",
+        "Live / C-Pop"
+      ],
+      "description": "Phát thẳng luồng HLS biểu diễn âm nhạc trực tiếp từ CCTV Music.",
+      "homepage": "https://tv.cctv.com"
     }
   ]
 }

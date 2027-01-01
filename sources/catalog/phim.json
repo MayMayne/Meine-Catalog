@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.movie",
   "name": "Meine · Phim",
-  "version": "5.50.4",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/phim.json",
   "passwordProtected": false,
   "design": {
@@ -138,8 +138,8 @@
         "version": "4.0",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://phimchillc.im",
-        "sourceURL": "https://phimchillc.im",
+        "baseURL": "https://phimchilll.im",
+        "sourceURL": "https://phimchilll.im",
         "description": "Xem phim bộ, phim chiếu rạp Vietsub HD từ Phim Chill.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimchill.png",
         "locale": "vi"
@@ -190,8 +190,8 @@
         "version": "1.2.1",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://tophim.xyz",
-        "sourceURL": "https://tophim.xyz",
+        "baseURL": "https://tophim.rest",
+        "sourceURL": "https://tophim.rest",
         "description": "Phim bộ, phim lẻ, hoạt hình Vietsub & Thuyết minh tốc độ cao.",
         "iconURL": "https://tophim.vip/img/icon2/tophim.png",
         "locale": "vi"
@@ -216,8 +216,8 @@
         "version": "3.6",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://www.sieutamphim.cloud",
-        "sourceURL": "https://www.sieutamphim.cloud",
+        "baseURL": "https://www.sieutamphim.xyz",
+        "sourceURL": "https://www.sieutamphim.xyz",
         "description": "Tuyển tập phim bộ, phim lẻ chọn lọc Vietsub & Lồng tiếng HD.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/sieutamphim.png",
         "locale": "vi"
@@ -242,8 +242,8 @@
         "version": "2.5",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://baprang5.com",
-        "sourceURL": "https://baprang5.com",
+        "baseURL": "https://www.baprang6.com",
+        "sourceURL": "https://www.baprang6.com",
         "description": "Chuyên phim bộ TVB, Hoa ngữ & phim lẻ bản Lồng Tiếng / Thuyết Minh.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimlongtieng.png",
         "locale": "vi"
@@ -424,8 +424,8 @@
         "version": "1.3.1",
         "nsfw": false,
         "defaultKind": "cinema",
-        "baseURL": "https://dexter.pw",
-        "sourceURL": "https://dexter.pw",
+        "baseURL": "https://movy.pw",
+        "sourceURL": "https://movy.pw",
         "description": "Kho phim Âu Mỹ & quốc tế chuẩn HD/4K phụ đề đa ngôn ngữ.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/dexter.png",
         "locale": "vi"
@@ -532,58 +532,6 @@
         "sourceURL": "https://film4k.net",
         "description": "Tuyển chọn phim điện ảnh 4K sắc nét kèm phụ đề tiếng Việt.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film4k.png",
-        "locale": "vi"
-      }
-    },
-    {
-      "id": "vax.movie.film5",
-      "kind": "vaxJS",
-      "name": "FPT Play",
-      "category": "Phim",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "film5",
-        "pluginID": "film5",
-        "name": "FPT Play",
-        "category": "movie",
-        "type": "MOVIE",
-        "file": "film5_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/film5_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "1.0.3",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "baseURL": "https://fptplay.vn",
-        "sourceURL": "https://fptplay.vn",
-        "description": "Phim bộ, TV Show & giải trí trực tuyến từ nguồn FPT Play.",
-        "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film5.png",
-        "locale": "vi"
-      }
-    },
-    {
-      "id": "vax.movie.film5drm",
-      "kind": "vaxJS",
-      "name": "FPT Play DRM",
-      "category": "Phim",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "film5drm",
-        "pluginID": "film5drm",
-        "name": "FPT Play DRM",
-        "category": "movie",
-        "type": "MOVIE",
-        "file": "film5drm_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/film5drm_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "1.0.0-drm",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "baseURL": "https://fptplay.vn",
-        "sourceURL": "https://fptplay.vn",
-        "description": "Nội dung phim & truyền hình chất lượng cao từ FPT Play.",
-        "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon/film5.png",
         "locale": "vi"
       }
     },
@@ -822,32 +770,6 @@
       }
     },
     {
-      "id": "vax.movie.phimnet",
-      "kind": "vaxJS",
-      "name": "PhimNet",
-      "category": "Phim",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "phimnet",
-        "pluginID": "phimnet",
-        "name": "PhimNet",
-        "category": "movie",
-        "type": "MOVIE",
-        "file": "phimnet_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/phimnet_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "1.2.2",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "baseURL": "https://phimnet.online",
-        "sourceURL": "https://phimnet.online",
-        "description": "Phim chiếu rạp & phim bộ Full HD cập nhật nhanh từ PhimNet.",
-        "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimnet.png",
-        "locale": "vi"
-      }
-    },
-    {
       "id": "vax.movie.toomva",
       "kind": "vaxJS",
       "name": "Toomva",
@@ -922,32 +844,6 @@
         "sourceURL": "https://vipphim.net",
         "description": "Phim bộ, phim lẻ & hoạt hình Vietsub chuẩn HD từ VIPPhim.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film3.png",
-        "locale": "vi"
-      }
-    },
-    {
-      "id": "vax.movie.vsmov",
-      "kind": "vaxJS",
-      "name": "VSMov",
-      "category": "Phim",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "vsmov",
-        "pluginID": "vsmov",
-        "name": "VSMov",
-        "category": "movie",
-        "type": "MOVIE",
-        "file": "vsmov_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/vsmov_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "2.4",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "baseURL": "https://vsmov.com",
-        "sourceURL": "https://vsmov.com",
-        "description": "Phim điện ảnh & Series Vietsub cập nhật đều từ VSMov.",
-        "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vsmov.png",
         "locale": "vi"
       }
     },
@@ -1114,8 +1010,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/Darkrai9x/vbook-extensions@master/vieflix/plugin.zip",
-        "sourceURL": "https://vieflix.pro",
-        "baseURL": "https://vieflix.pro",
+        "sourceURL": "https://vieflix.my",
+        "baseURL": "https://vieflix.my",
         "pluginType": "video",
         "pluginName": "VieFlix",
         "locale": "vi",
@@ -1236,25 +1132,6 @@
         "defaultKind": "cinema",
         "nsfw": false,
         "description": "Xem phim tren guphimz.com"
-      }
-    },
-    {
-      "id": "vbook-dbf11efdfc",
-      "kind": "vbookJS",
-      "name": "VieFlix (2)",
-      "category": "Phim",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/Darkrai9x/vbook-extensions@master/vieflix/plugin.zip",
-        "sourceURL": "https://vieflix.pro",
-        "baseURL": "https://vieflix.pro",
-        "pluginType": "video",
-        "pluginName": "VieFlix",
-        "locale": "vi",
-        "defaultKind": "cinema",
-        "nsfw": false,
-        "description": "Xem phim online HD Vietsub (VieFlix / phimapi)"
       }
     },
     {
@@ -1701,7 +1578,7 @@
         "version": "0.0.9",
         "nsfw": true,
         "defaultKind": "cinema",
-        "homepage": "https://vod.sooplive.co.kr",
+        "homepage": "https://m.sooplive.com",
         "locale": "zh"
       }
     },

@@ -16,8 +16,8 @@ BASEURL = "https://www.topcartoons.tv";
 NEWDDOMAIN = false;
 var popup_html = "";
 
-var CT_CDN = "https://vaxplugins.alokillgtv05.workers.dev/Plugins/movie/";
-var CT_CDN_FALLBACK = "https://raw.githubusercontent.com/alokillgtv04/vaxplugins/main/Plugins/movie/";
+var CT_CDN = "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/";
+var CT_CDN_FALLBACK = "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/meine/movie/";
 var CT_IMG_PROXY = "https://img.alokillgtv03.workers.dev/?url=";
 /* ⚠️ PHẢI dùng www: chứng chỉ TLS của topcartoons.tv (không www) chỉ cấp cho
    CN=www.topcartoons.tv → mọi request https://topcartoons.tv/... bị lỗi cert,

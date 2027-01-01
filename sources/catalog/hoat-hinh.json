@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.anime",
   "name": "Meine · Hoạt Hình & Anime",
-  "version": "5.54.1",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/hoat-hinh.json",
   "passwordProtected": false,
   "design": {
@@ -15,6 +15,27 @@
     "layoutPreset": "cinemaMagazine"
   },
   "upstreams": [
+    {
+      "id": "vax.anime.kkphim_anime",
+      "kind": "vaxJS",
+      "name": "KKPhim Hoạt Hình",
+      "category": "Hoạt hình",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "key": "kkphim_anime",
+        "name": "KKPhim Hoạt Hình",
+        "file": "kkphim_anime_plugin.js",
+        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/kkphim_anime_plugin.js",
+        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
+        "baseUrl": "https://phimapi.com",
+        "pluginType": "ANIME",
+        "defaultKind": "cinema",
+        "version": "2.2",
+        "author": "Meine",
+        "description": "Kho Anime & Hoạt Hình Vietsub/Lồng Tiếng tốc độ cao từ API KKPhim."
+      }
+    },
     {
       "id": "vax.anime.animehay",
       "kind": "vaxJS",
@@ -259,33 +280,6 @@
       }
     },
     {
-      "id": "vax.anime.anizone",
-      "kind": "vaxJS",
-      "name": "AniZone",
-      "category": "Hoạt hình",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "anizone",
-        "pluginID": "anizone",
-        "name": "AniZone",
-        "category": "anime",
-        "type": "ANIME",
-        "file": "anizone_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/anizone_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "1.0.1",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "isAnime": true,
-        "baseURL": "https://anizone.to",
-        "sourceURL": "https://anizone.to",
-        "description": "Anime chất lượng cao ưu tiên phụ đề Vietsub & English.",
-        "iconURL": "https://anizone.to/favicon.ico",
-        "locale": "vi"
-      }
-    },
-    {
       "id": "vax.anime.megaplay",
       "kind": "vaxJS",
       "name": "MegaPlay Anime",
@@ -417,33 +411,6 @@
         "sourceURL": "https://hoathinh3dsub.com",
         "description": "Kho Donghua 3D & hoạt hình Trung Quốc Full HD ổn định.",
         "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hoathinh2.png",
-        "locale": "vi"
-      }
-    },
-    {
-      "id": "vax.anime.hoathinh3",
-      "kind": "vaxJS",
-      "name": "Hoạt Hình 3D · Server 3 (3)",
-      "category": "Hoạt hình",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "key": "hoathinh3",
-        "pluginID": "hoathinh3",
-        "name": "Hoạt Hình 3D · Server 3",
-        "category": "anime",
-        "type": "ANIME",
-        "file": "hoathinh3_plugin.js",
-        "scriptURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie/hoathinh3_plugin.js",
-        "repoRawBase": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/movie",
-        "version": "1.0.1",
-        "nsfw": false,
-        "defaultKind": "cinema",
-        "isAnime": true,
-        "baseURL": "https://fptplay.vn",
-        "sourceURL": "https://fptplay.vn",
-        "description": "Tuyển tập hoạt hình 3D, tu tiên & Anime cập nhật nhanh.",
-        "iconURL": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hoathinh3.png",
         "locale": "vi"
       }
     },

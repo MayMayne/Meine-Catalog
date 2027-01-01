@@ -1,5 +1,5 @@
 var iddomain = "1phim";
-BASEURL = "https://baprang5.com";
+BASEURL = "https://baprang6.com";
 var BASELINK = BASEURL;
 var popup_html = "";
 // https://raw.githubusercontent.com/alokillgtv03/vaxplugins/main/img/phimchill.ico
@@ -61,14 +61,14 @@ if (typeof httpRequest === "function") {
       if (candDomain.indexOf("http") === 0 && candDomain.indexOf("baprangtv.com") === -1) {
         BASEURL = candDomain;
       } else {
-        BASEURL = "https://baprang5.com";
+        BASEURL = "https://baprang6.com";
       }
     } catch (e) {}
   } else {
-    BASEURL = "https://baprang5.com";
+    BASEURL = "https://baprang6.com";
   }
 } else {
-  BASEURL = "https://baprang5.com";
+  BASEURL = "https://baprang6.com";
 }
 
 BASELINK = BASEURL;

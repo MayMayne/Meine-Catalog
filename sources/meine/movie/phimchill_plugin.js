@@ -1,5 +1,5 @@
 var iddomain = "phimchillhd";
-BASEURL = "https://phimchillc.im";
+BASEURL = "https://phimchilll.im";
 var popup_html = "";
 function getManifest() {
     return JSON.stringify({

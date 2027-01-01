@@ -1,7 +1,7 @@
 {
   "id": "meine.catalog.manga",
   "name": "Meine · Truyện Tranh",
-  "version": "5.50.3",
+  "version": "7.6.0",
   "updateURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/catalog/truyen-tranh.json",
   "passwordProtected": false,
   "design": {
@@ -41,7 +41,7 @@
       "category": "Truyện tranh",
       "enabled": true,
       "config": {
-        "baseURL": "https://dualeotruyenzp.com",
+        "baseURL": "https://dualeotruyenil.com",
         "mirrors": [
           "https://dualeotruyenxm.com",
           "https://dualeotruyentj.com"
@@ -99,6 +99,21 @@
         "locale": "vi"
       },
       "isNSFW": false
+    },
+    {
+      "id": "keiyoushi-nettruyenx-web",
+      "kind": "wpManga",
+      "name": "NetTruyenX (Web VI)",
+      "category": "Truyện tranh",
+      "isNSFW": false,
+      "enabled": true,
+      "config": {
+        "baseURL": "https://nettruyenx.net",
+        "sourceURL": "https://nettruyenx.net",
+        "defaultKind": "manga",
+        "lang": "vi",
+        "sourceName": "NetTruyenX (Web VI)"
+      }
     },
     {
       "id": "keiyoushi-cotruyenday-vi",
@@ -282,8 +297,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/BaoBao666888/ext-vbook-w@main/dualeotruyen/plugin.zip",
-        "sourceURL": "https://dualeotruyenzp.com",
-        "baseURL": "https://dualeotruyenzp.com",
+        "sourceURL": "https://dualeotruyenil.com",
+        "baseURL": "https://dualeotruyenil.com",
         "pluginType": "comic",
         "pluginName": "Dưa Leo truyện (2)",
         "locale": "vi",
@@ -423,25 +438,6 @@
         "defaultKind": "manga",
         "nsfw": false,
         "description": "Doc truyen tranh tren Tu Sach Xinh Xinh"
-      }
-    },
-    {
-      "id": "vbook-e08f064b4b",
-      "kind": "vbookJS",
-      "name": "Jelly Comics",
-      "category": "Truyện tranh",
-      "isNSFW": false,
-      "enabled": true,
-      "config": {
-        "pluginZipURL": "https://cdn.jsdelivr.net/gh/BaoBao666888/ext-vbook-w@main/jellycomics/plugin.zip",
-        "sourceURL": "https://jellycomics.online/",
-        "baseURL": "https://jellycomics.online/",
-        "pluginType": "comic",
-        "pluginName": "Jelly Comics",
-        "locale": "vi",
-        "defaultKind": "manga",
-        "nsfw": false,
-        "description": "Đọc truyện trên trang Jelly Comics"
       }
     },
     {
@@ -1016,8 +1012,8 @@
       "enabled": true,
       "config": {
         "pluginZipURL": "https://cdn.jsdelivr.net/gh/hienpro00123/vbook_MeoU@main/comic/sayhentaibaby/plugin.zip",
-        "sourceURL": "https://sayhentai.site",
-        "baseURL": "https://sayhentai.site",
+        "sourceURL": "https://sayhentai.pet",
+        "baseURL": "https://sayhentai.pet",
         "pluginType": "comic",
         "pluginName": "SayHentaiBaby -18+",
         "locale": "vi",
