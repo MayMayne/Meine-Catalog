@@ -121,16 +121,19 @@ function scoreCandidate(row, targetTitle, targetArtist, targetDurationSec) {
     }
   }
   if (aNorm) {
-    if (rArtistNorm.includes(aNorm) || tNorm.includes(aNorm)) score += 45;
+    if (rArtistNorm.includes(aNorm)) score += 70;
+    else if (tNorm.includes(aNorm)) score += 20;
     else {
       const aTokens = aNorm.split(" ").filter((x) => x.length >= 2);
-      const hits = aTokens.filter((tok) => combined.includes(tok)).length;
-      if (aTokens.length > 0) score += Math.round((hits / aTokens.length) * 25);
+      const hits = aTokens.filter((tok) => rArtistNorm.includes(tok)).length;
+      if (aTokens.length > 0 && hits > 0) score += Math.round((hits / aTokens.length) * 45);
+      else score -= 25;
     }
   }
 
   const tgtDur = Number(targetDurationSec) || 0;
   const rowDur = Number(row.duration) || 0;
+  if (rowDur > 0 && rowDur < 110 && !(tgtDur > 0 && tgtDur < 110)) score -= 55;
   if (tgtDur > 20 && rowDur > 20) {
     const diff = Math.abs(tgtDur - rowDur);
     if (diff <= 3) score += 40;
@@ -138,10 +141,10 @@ function scoreCandidate(row, targetTitle, targetArtist, targetDurationSec) {
     else if (diff >= 30) score -= 40;
   }
 
-  const badTags = ["remix", "live", "cover", "karaoke", "tiktok", "nightcore", "speed up", "sped up", "slowed", "reverb", "lofi", "instrumental", "beat", "mashup", "parody", "reaction", "podcast", "interview", "talks", "tap podcast", "wedding dance", "first dance", "routine", "nhac chua lanh", "playlist"];
+  const badTags = ["remix", "live", "cover", "karaoke", "tiktok", "nightcore", "speed up", "sped up", "slowed", "reverb", "lofi", "instrumental", "beat", "mashup", "parody", "reaction", "podcast", "interview", "talks", "tap podcast", "wedding dance", "first dance", "routine", "nhac chua lanh", "playlist", "edit audio", "audio edit", "lyrics video", "lyric video", "lyrics"];
   for (const tag of badTags) {
     const queryWants = qNorm.includes(tag) || aNorm.includes(tag);
-    if (!queryWants && combined.includes(tag)) score -= 50;
+    if (!queryWants && combined.includes(tag)) score -= 60;
   }
   return score;
 }
@@ -265,12 +268,23 @@ async function fetchLyricsForVideoId(videoId) {
 
 async function search(query, page) {
   if (page && page > 1) return { isEnd: true, data: [] };
-  const rows = await searchYTM(query, query, "");
+  const raw = String(query || "").trim();
+  const parts = raw.split(/\s+[-–—|]\s+/);
+  const targetTitle = parts.length >= 2 ? clean(parts[0]) : clean(raw);
+  const targetArtist = parts.length >= 2 ? clean(parts.slice(1).join(" ")) : "";
+  const q = clean(`${targetTitle} ${targetArtist}`);
+  const rows = await searchYTM(q, targetTitle, targetArtist, 0);
   return { isEnd: true, data: rows.slice(0, 8) };
 }
 
 async function getLyric(item) {
   if (!item) return { rawLrc: "" };
+  const title = clean(item.title || item.name || "");
+  const artist = clean(item.artist || item.singer || "");
+  const vnRe = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+  const wantVn = vnRe.test(title);
+  const acceptLrc = (txt) => Boolean(txt && (!wantVn || vnRe.test(txt)));
+
   let vid = String(item.videoId || "").trim();
   if (!vid && String(item.id || "").startsWith("ytm_")) vid = String(item.id).slice(4);
   if (!vid && item.url) {
@@ -279,16 +293,14 @@ async function getLyric(item) {
   }
   if (vid) {
     const res = await fetchLyricsForVideoId(vid);
-    if (res && res.rawLrc) return { rawLrc: res.rawLrc };
+    if (res && acceptLrc(res.rawLrc)) return { rawLrc: res.rawLrc };
   }
-  const title = clean(item.title || item.name || "");
-  const artist = clean(item.artist || item.singer || "");
   const q = clean(`${title} ${artist}`);
   if (!q) return { rawLrc: "" };
   const rows = await searchYTM(q, title, artist, item.duration || 0);
-  for (const r of rows.slice(0, 5)) {
+  for (const r of rows.slice(0, 6)) {
     const res = await fetchLyricsForVideoId(r.videoId);
-    if (res && res.rawLrc) return { rawLrc: res.rawLrc };
+    if (res && acceptLrc(res.rawLrc)) return { rawLrc: res.rawLrc };
   }
   return { rawLrc: "" };
 }
