@@ -64,18 +64,24 @@ function getUrlList(slug, filtersJson) {
         var filters = JSON.parse(filtersJson || "{}");
         var page = filters.page || 1;
 
-        // Slugs that belong to 'danh-sach'
+        // Slugs that belong to 'danh-sach' or 'quoc-gia'
         var listSlugs = ['phim-vietsub', 'subteam', 'phim-thuyet-minh', 'phim-long-tieng', 'phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows', 'phim-chieu-rap', 'phim-moi-cap-nhat'];
-        var basePath = listSlugs.indexOf(slug) !== -1 ? "danh-sach" : "the-loai";
+        var countrySlugs = ['trung-quoc', 'han-quoc', 'nhat-ban', 'thai-lan', 'au-my', 'dai-loan', 'hong-kong', 'an-do', 'anh', 'phap', 'canada', 'quoc-gia-khac', 'duc', 'tay-ban-nha', 'tho-nhi-ky', 'ha-lan', 'indonesia', 'nga', 'mexico', 'ba-lan', 'uc', 'thuy-dien', 'malaysia', 'brazil', 'philippines', 'bo-dao-nha', 'y', 'dan-mach', 'uae', 'na-uy', 'thuy-si', 'chau-phi', 'nam-phi', 'ukraina', 'a-rap-xe-ut', 'bi', 'ireland', 'colombia', 'phan-lan', 'viet-nam', 'chile', 'hy-lap', 'nigeria', 'argentina', 'singapore'];
+        var basePath = listSlugs.indexOf(slug) !== -1 ? "danh-sach" : (countrySlugs.indexOf(slug) !== -1 ? "quoc-gia" : "the-loai");
 
         var typeList = slug;
+        var hasExtraFilters = Boolean(filters.country || filters.category || filters.year);
 
         // Special handling for legacy slug
         if (typeList === 'phim-moi') typeList = 'phim-moi-cap-nhat-v3';
 
-        // Special handling for 'phim-moi-cap-nhat-v3' which uses a different base URL structure
+        // Special handling for 'phim-moi-cap-nhat-v3': only use shortcut endpoint when no extra filters are set
         if (slug === 'phim-moi-cap-nhat-v3' || typeList === 'phim-moi-cap-nhat-v3') {
-            return "https://phimapi.com/danh-sach/phim-moi-cap-nhat-v3?page=" + page;
+            if (!hasExtraFilters) {
+                return "https://phimapi.com/danh-sach/phim-moi-cap-nhat-v3?page=" + page;
+            }
+            basePath = "danh-sach";
+            typeList = "phim-moi-cap-nhat";
         }
 
         var url = "https://phimapi.com/v1/api/" + basePath + "/" + typeList + "?page=" + page;
@@ -158,7 +164,9 @@ function parseListResponse(apiResponseJson) {
                 year: item.year || 0,
                 quality: item.quality || "",
                 episode_current: item.episode_current || "",
-                lang: item.lang || ""
+                lang: item.lang || "",
+                genres: Array.isArray(item.category) ? item.category.map(function(c) { return c.name || c.slug || ""; }).filter(Boolean) : [],
+                country: Array.isArray(item.country) ? item.country.map(function(c) { return c.name || ""; }).filter(Boolean).join(", ") : ""
             };
         });
 

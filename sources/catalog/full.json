@@ -3340,7 +3340,7 @@
         "defaultKind": "novel",
         "lang": "vi",
         "sourceName": "KhoTruyện · Truyện Chữ (API VI)",
-        "version": "2",
+        "version": "3",
         "locale": "vi"
       },
       "isNSFW": false
@@ -6622,7 +6622,7 @@
         "defaultKind": "manga",
         "lang": "vi",
         "sourceName": "KhoTruyện · Truyện Tranh (API VI)",
-        "version": "2",
+        "version": "3",
         "homepage": "https://khotruyen.site",
         "locale": "vi"
       },
@@ -7410,7 +7410,7 @@
         "lang": "vi",
         "sourceName": "KhoTruyện · Hentai 18+ (API)",
         "nsfw": true,
-        "version": "2",
+        "version": "3",
         "locale": "vi"
       },
       "isNSFW": true

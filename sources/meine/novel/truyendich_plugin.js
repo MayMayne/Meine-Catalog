@@ -78,8 +78,25 @@ function getPrimaryCategories() {
    ═══════════════════════════════════════════════════════════════ */
 function getUrlList(slug, filtersJson) {
   if (!slug) return BASEURL;
-  if (slug.indexOf('http') === 0) return slug;
-  return BASEURL + slug;
+  var filters = {};
+  try { filters = JSON.parse(filtersJson || '{}'); } catch (e) {}
+  var page = Number(filters.page || 1);
+  var url = '';
+  if (slug.indexOf('http') === 0) {
+    url = slug;
+  } else {
+    var cleanSlug = String(slug).trim();
+    if (cleanSlug.indexOf('/') !== 0) {
+      cleanSlug = cleanSlug.indexOf('the-loai/') === 0 || cleanSlug.indexOf('danh-sach/') === 0
+        ? ('/' + cleanSlug)
+        : ('/the-loai/' + cleanSlug);
+    }
+    url = BASEURL + cleanSlug;
+  }
+  if (page > 1 && url.indexOf('page=') < 0) {
+    url += (url.indexOf('?') >= 0 ? '&' : '?') + 'page=' + page;
+  }
+  return url;
 }
 
 function getUrlSearch(keyword, filtersJson) {

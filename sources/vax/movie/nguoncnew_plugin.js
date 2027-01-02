@@ -232,7 +232,9 @@ function parseListResponse(apiResponseJson, url) {
                 year: item.year || 0,
                 quality: item.quality || "",
                 episode_current: item.current_episode || item.episode_current || "",
-                lang: item.language || item.lang || ""
+                lang: item.language || item.lang || "",
+                genres: Array.isArray(item.category) ? item.category.map(function(c) { return c.name || c.slug || ""; }).filter(Boolean) : [],
+                country: Array.isArray(item.country) ? item.country.map(function(c) { return c.name || ""; }).filter(Boolean).join(", ") : ""
             };
         });
 

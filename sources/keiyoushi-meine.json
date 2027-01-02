@@ -1,7 +1,7 @@
 {
   "id": "keiyoushi.meine.manga",
   "name": "Keiyoushi · KhoTruyện (Truyện Tranh)",
-  "version": "5.45",
+  "version": "5.50",
   "updateURL": "https://raw.githubusercontent.com/MayMayne/Meine-Catalog/main/sources/keiyoushi-meine.json",
   "passwordProtected": false,
   "design": {
@@ -27,7 +27,8 @@
         "defaultKind": "manga",
         "lang": "vi",
         "sourceName": "KhoTruyện · Truyện Tranh (API VI)",
-        "homepage": "https://khotruyen.site"
+        "homepage": "https://khotruyen.site",
+        "version": "3"
       }
     },
     {
@@ -43,7 +44,8 @@
         "defaultKind": "manga",
         "lang": "vi",
         "sourceName": "KhoTruyện · Hentai 18+ (API)",
-        "nsfw": true
+        "nsfw": true,
+        "version": "3"
       },
       "isNSFW": true
     },
@@ -59,7 +61,8 @@
         "baseURL": "https://api.khotruyen.site",
         "defaultKind": "novel",
         "lang": "vi",
-        "sourceName": "KhoTruyện · Truyện Chữ (API VI)"
+        "sourceName": "KhoTruyện · Truyện Chữ (API VI)",
+        "version": "3"
       }
     },
     {
@@ -69,10 +72,10 @@
       "category": "Truyện tranh",
       "enabled": true,
       "config": {
-        "baseURL": "https://dualeotruyenzp.com",
+        "baseURL": "https://dualeotruyenil.com",
         "mirrors": [
-          "https://dualeotruyenxm.com",
-          "https://dualeotruyentj.com"
+          "https://dualeotruyenzp.com",
+          "https://dualeotruyenxm.com"
         ],
         "lang": "vi",
         "sourceName": "Dưa Leo Truyện (Web VI)"
