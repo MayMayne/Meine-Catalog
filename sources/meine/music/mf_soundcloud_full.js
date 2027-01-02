@@ -188,29 +188,156 @@ async function queryFullTracks(query, limit, offset, albumLabel, filterUnrequest
   return out;
 }
 
+function getSCAuthStatus() {
+  try {
+    if (typeof __meineMusicAuthStatus === "function") {
+      var st = __meineMusicAuthStatus("mf_soundcloud_full");
+      if (st && typeof st === "object") return st;
+    }
+  } catch (e) {}
+  return { signedIn: false, userId: "" };
+}
+
+function isSCAuthSignedIn() {
+  return !!getSCAuthStatus().signedIn;
+}
+
+async function fetchSCForYou(mode) {
+  var cid = await getClientId();
+  if (!cid) return [];
+  var out = [];
+  var seen = {};
+  function pushTrack(tr, label) {
+    var mapped = mapTrack(tr, label);
+    if (mapped && !seen[mapped.id]) {
+      seen[mapped.id] = true;
+      out.push(mapped);
+    }
+  }
+
+  try {
+    if (mode === "sc_foryou_mixed") {
+      var msRes = await axios.get("https://api-v2.soundcloud.com/mixed-selections", {
+        params: { client_id: cid, limit: 12 },
+        headers: { "User-Agent": DESKTOP_UA },
+        timeout: 7500
+      });
+      var selections = (msRes.data && Array.isArray(msRes.data.collection)) ? msRes.data.collection : [];
+      var stubIds = [];
+      for (var si = 0; si < selections.length; si++) {
+        var pls = (selections[si] && selections[si].items && Array.isArray(selections[si].items.collection)) ? selections[si].items.collection : [];
+        for (var pi = 0; pi < pls.length; pi++) {
+          var trs = Array.isArray(pls[pi] && pls[pi].tracks) ? pls[pi].tracks : [];
+          for (var ti = 0; ti < trs.length; ti++) {
+            var t = trs[ti];
+            if (!t || !t.id) continue;
+            var mapped = mapTrack(t, "Mixed For You");
+            if (mapped && !seen[mapped.id]) {
+              seen[mapped.id] = true;
+              out.push(mapped);
+            } else if (!t.media && stubIds.length < 35) {
+              stubIds.push(String(t.id));
+            }
+          }
+        }
+      }
+      if (out.length < 25 && stubIds.length) {
+        var hyd = await axios.get("https://api-v2.soundcloud.com/tracks", {
+          params: { ids: stubIds.slice(0, 30).join(","), client_id: cid },
+          headers: { "User-Agent": DESKTOP_UA },
+          timeout: 7000
+        });
+        var arr = Array.isArray(hyd.data) ? hyd.data : [];
+        for (var hi = 0; hi < arr.length; hi++) pushTrack(arr[hi], "Mixed For You");
+      }
+      return out;
+    }
+
+    if (mode === "sc_foryou_stream") {
+      var stRes = await axios.get("https://api-v2.soundcloud.com/stream", {
+        params: { client_id: cid, limit: 40 },
+        headers: { "User-Agent": DESKTOP_UA },
+        timeout: 7500
+      });
+      var stCol = (stRes.data && Array.isArray(stRes.data.collection)) ? stRes.data.collection : [];
+      for (var i = 0; i < stCol.length; i++) {
+        var row = stCol[i];
+        if (row && row.track) pushTrack(row.track, "SoundCloud Stream");
+        else if (row && row.playlist && Array.isArray(row.playlist.tracks)) {
+          for (var j = 0; j < row.playlist.tracks.length; j++) pushTrack(row.playlist.tracks[j], "SoundCloud Stream");
+        }
+      }
+      return out;
+    }
+
+    if (mode === "sc_foryou_likes") {
+      var uid = String(getSCAuthStatus().userId || "").trim();
+      if (!uid) {
+        var meRes = await axios.get("https://api-v2.soundcloud.com/me", {
+          params: { client_id: cid },
+          headers: { "User-Agent": DESKTOP_UA },
+          timeout: 6500
+        });
+        uid = String((meRes.data && meRes.data.id) || "").trim();
+      }
+      if (!uid) return [];
+      var lkRes = await axios.get("https://api-v2.soundcloud.com/users/" + encodeURIComponent(uid) + "/track_likes", {
+        params: { client_id: cid, limit: 40 },
+        headers: { "User-Agent": DESKTOP_UA },
+        timeout: 7500
+      });
+      var lkCol = (lkRes.data && Array.isArray(lkRes.data.collection)) ? lkRes.data.collection : [];
+      for (var li = 0; li < lkCol.length; li++) {
+        var lrow = lkCol[li];
+        pushTrack((lrow && lrow.track) || lrow, "SoundCloud Likes");
+      }
+      return out;
+    }
+  } catch (e) {}
+  return out;
+}
+
 module.exports = {
   platform: "SoundCloud Full-Track",
   author: "Meine Audio Team",
-  version: "1.0.1",
+  version: "1.1.0",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 
   getTopLists: async function () {
-    return [
-      {
-        title: "SoundCloud Full-Track (Lọc 100% Bản Đầy Đủ)",
+    var groups = [];
+    if (isSCAuthSignedIn()) {
+      groups.push({
+        title: "Đề xuất cho bạn",
         data: [
-          { id: "vpop_hot", title: "V-Pop & Nhạc Việt Full-Track", description: "Nhạc trẻ Việt Nam, Indie & Ballad trọn bài (đã lọc 100% bản preview 30s)", coverImg: "https://i1.sndcdn.com/artworks-000604569081-9t9d0m-t500x500.jpg" },
-          { id: "vn_lofi", title: "Lofi & Chill Việt Nam", description: "Nhạc Lofi, Acoustic & Chill thư giãn trọn bài", coverImg: "https://i1.sndcdn.com/artworks-000557941620-0q0k0l-t500x500.jpg" },
-          { id: "vinahouse", title: "Vinahouse & EDM Remix Việt", description: "Remix, Nonstop & EDM Việt chất lượng cao", coverImg: "https://i1.sndcdn.com/artworks-000512121011-2j3k4l-t500x500.jpg" },
-          { id: "global_pop", title: "US-UK & Global Full-Track", description: "Pop, R&B & Electronic quốc tế trọn bài không giới hạn", coverImg: "https://i1.sndcdn.com/artworks-000632411220-8a1b2c-t500x500.jpg" }
+          { id: "sc_foryou_mixed", title: "Mixed For You · Daily Drops", description: "Playlist & ca khúc tuyển chọn cá nhân hóa trên SoundCloud (100% trọn bài)", coverImg: "https://i1.sndcdn.com/artworks-000604569081-9t9d0m-t500x500.jpg" },
+          { id: "sc_foryou_stream", title: "Stream (Đang theo dõi)", description: "Bản phát hành & repost mới nhất từ nghệ sĩ bạn theo dõi", coverImg: "https://i1.sndcdn.com/artworks-000632411220-8a1b2c-t500x500.jpg" },
+          { id: "sc_foryou_likes", title: "Bài hát đã thích (Likes)", description: "Kho nhạc bạn đã thả tim trên SoundCloud (lọc 100% bản đầy đủ)", coverImg: "https://i1.sndcdn.com/artworks-000557941620-0q0k0l-t500x500.jpg" }
         ]
-      }
-    ];
+      });
+    }
+
+    groups.push({
+      title: "SoundCloud Full-Track (Lọc 100% Bản Đầy Đủ)",
+      data: [
+        { id: "vpop_hot", title: "V-Pop & Nhạc Việt Full-Track", description: "Nhạc trẻ Việt Nam, Indie & Ballad trọn bài (đã lọc 100% bản preview 30s)", coverImg: "https://i1.sndcdn.com/artworks-000604569081-9t9d0m-t500x500.jpg" },
+        { id: "vn_lofi", title: "Lofi & Chill Việt Nam", description: "Nhạc Lofi, Acoustic & Chill thư giãn trọn bài", coverImg: "https://i1.sndcdn.com/artworks-000557941620-0q0k0l-t500x500.jpg" },
+        { id: "vinahouse", title: "Vinahouse & EDM Remix Việt", description: "Remix, Nonstop & EDM Việt chất lượng cao", coverImg: "https://i1.sndcdn.com/artworks-000512121011-2j3k4l-t500x500.jpg" },
+        { id: "global_pop", title: "US-UK & Global Full-Track", description: "Pop, R&B & Electronic quốc tế trọn bài không giới hạn", coverImg: "https://i1.sndcdn.com/artworks-000632411220-8a1b2c-t500x500.jpg" }
+      ]
+    });
+
+    return groups;
   },
 
   getTopListDetail: async function (topListItem) {
     var id = (topListItem && topListItem.id) || "vpop_hot";
+    if (id.indexOf("sc_foryou_") === 0 && isSCAuthSignedIn()) {
+      var personal = await fetchSCForYou(id);
+      if (personal.length) {
+        return { isEnd: true, musicList: personal };
+      }
+    }
     var queries = {
       vpop_hot: ["nhac tre viet nam", "V-Pop Full-Track", 420],
       vn_lofi: ["lofi chill viet nam", "Lofi & Chill Việt Nam", 600],

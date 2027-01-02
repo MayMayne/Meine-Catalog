@@ -360,52 +360,306 @@ function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, c
   return { ok: true, score: Math.max(0, score) };
 }
 
+function isYTMAuthSignedIn() {
+  try {
+    return typeof __meineMusicAuthStatus === "function"
+      && !!(__meineMusicAuthStatus("youtube_music_vn") && __meineMusicAuthStatus("youtube_music_vn").signedIn);
+  } catch (e) {
+    return false;
+  }
+}
+
+function walkYTMTracks(node, out, seen, playlistHints, depth) {
+  if (!node || typeof node !== "object" || depth > 18 || out.length >= 60) return;
+
+  if (node.musicResponsiveListItemRenderer) {
+    var r = node.musicResponsiveListItemRenderer;
+    var vid = (r.playlistItemData && r.playlistItemData.videoId)
+      || (r.overlay && r.overlay.musicItemThumbnailOverlayRenderer && r.overlay.musicItemThumbnailOverlayRenderer.content && r.overlay.musicItemThumbnailOverlayRenderer.content.musicPlayButtonRenderer && r.overlay.musicItemThumbnailOverlayRenderer.content.musicPlayButtonRenderer.playNavigationEndpoint && r.overlay.musicItemThumbnailOverlayRenderer.content.musicPlayButtonRenderer.playNavigationEndpoint.watchEndpoint && r.overlay.musicItemThumbnailOverlayRenderer.content.musicPlayButtonRenderer.playNavigationEndpoint.watchEndpoint.videoId)
+      || "";
+    if (vid && !seen[vid]) {
+      var cols = Array.isArray(r.flexColumns) ? r.flexColumns : [];
+      var rawTitle = (cols[0] && cols[0].musicResponsiveListItemFlexColumnRenderer && cols[0].musicResponsiveListItemFlexColumnRenderer.text && Array.isArray(cols[0].musicResponsiveListItemFlexColumnRenderer.text.runs))
+        ? cols[0].musicResponsiveListItemFlexColumnRenderer.text.runs.map(function (x) { return x.text || ""; }).join("")
+        : "";
+      var metaRuns = (cols[1] && cols[1].musicResponsiveListItemFlexColumnRenderer && cols[1].musicResponsiveListItemFlexColumnRenderer.text && Array.isArray(cols[1].musicResponsiveListItemFlexColumnRenderer.text.runs))
+        ? cols[1].musicResponsiveListItemFlexColumnRenderer.text.runs
+        : [];
+      var dur = 0;
+      var artistParts = [];
+      for (var mi = 0; mi < metaRuns.length; mi++) {
+        var txt = cleanText(metaRuns[mi] && metaRuns[mi].text);
+        if (!txt || txt === "•" || txt === "·") continue;
+        if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(txt)) {
+          dur = parseDurationText(txt);
+        } else if (!/^(song|video|bài hát|single|album|ep)$/i.test(txt) && !/(views|plays|lượt)/i.test(txt)) {
+          if (artistParts.length < 2) artistParts.push(txt);
+        }
+      }
+      if (!dur && Array.isArray(r.fixedColumns) && r.fixedColumns[0]) {
+        var fRuns = r.fixedColumns[0].musicResponsiveListItemFixedColumnRenderer && r.fixedColumns[0].musicResponsiveListItemFixedColumnRenderer.text && r.fixedColumns[0].musicResponsiveListItemFixedColumnRenderer.text.runs;
+        if (Array.isArray(fRuns) && fRuns[0]) dur = parseDurationText(fRuns[0].text);
+      }
+      if (rawTitle) {
+        seen[vid] = true;
+        var cleanArt = cleanText(artistParts.join(", ").replace(/\s*-\s*Topic$/i, "") || "YouTube Music");
+        var thumbs = (r.thumbnail && r.thumbnail.musicThumbnailRenderer && r.thumbnail.musicThumbnailRenderer.thumbnail && Array.isArray(r.thumbnail.musicThumbnailRenderer.thumbnail.thumbnails))
+          ? r.thumbnail.musicThumbnailRenderer.thumbnail.thumbnails
+          : [];
+        var art = thumbs.length ? String(thumbs[thumbs.length - 1].url || "") : ("https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg");
+        out.push({
+          id: "yt_" + vid,
+          videoId: vid,
+          url: "https://www.youtube.com/watch?v=" + vid,
+          title: cleanSongTitle(rawTitle, cleanArt) || cleanText(rawTitle),
+          rawTitle: cleanText(rawTitle),
+          artist: cleanArt,
+          album: "YouTube Music · For You",
+          artwork: art,
+          duration: dur
+        });
+      }
+    }
+    return;
+  }
+
+  if (node.musicTwoRowItemRenderer) {
+    var tr = node.musicTwoRowItemRenderer;
+    var titleRuns = (tr.title && Array.isArray(tr.title.runs)) ? tr.title.runs : [];
+    var tTitle = cleanText(titleRuns.map(function (x) { return x.text || ""; }).join(""));
+    var nav = tr.navigationEndpoint || {};
+    if (nav.watchEndpoint && nav.watchEndpoint.videoId) {
+      var wVid = String(nav.watchEndpoint.videoId);
+      if (wVid && !seen[wVid] && tTitle) {
+        seen[wVid] = true;
+        var subRuns = (tr.subtitle && Array.isArray(tr.subtitle.runs)) ? tr.subtitle.runs : [];
+        var subArtist = cleanText(subRuns.map(function (x) { return x.text || ""; }).filter(function (s) { return s && s !== "•" && s !== "·" && !/^(song|video|bài hát)$/i.test(s.trim()); }).slice(0, 2).join(", ")) || "YouTube Music";
+        var tThumbs = (tr.thumbnailRenderer && tr.thumbnailRenderer.musicThumbnailRenderer && tr.thumbnailRenderer.musicThumbnailRenderer.thumbnail && Array.isArray(tr.thumbnailRenderer.musicThumbnailRenderer.thumbnail.thumbnails))
+          ? tr.thumbnailRenderer.musicThumbnailRenderer.thumbnail.thumbnails
+          : [];
+        var tArt = tThumbs.length ? String(tThumbs[tThumbs.length - 1].url || "") : ("https://i.ytimg.com/vi/" + wVid + "/hqdefault.jpg");
+        out.push({
+          id: "yt_" + wVid,
+          videoId: wVid,
+          url: "https://www.youtube.com/watch?v=" + wVid,
+          title: cleanSongTitle(tTitle, subArtist) || tTitle,
+          rawTitle: tTitle,
+          artist: subArtist,
+          album: "YouTube Music · For You",
+          artwork: tArt,
+          duration: 0
+        });
+      }
+    } else if (playlistHints && tTitle) {
+      var pid = (nav.watchPlaylistEndpoint && nav.watchPlaylistEndpoint.playlistId)
+        || (nav.browseEndpoint && nav.browseEndpoint.browseId)
+        || "";
+      if (pid) {
+        playlistHints.push({ title: tTitle, id: String(pid), isWatchPlaylist: !!(nav.watchPlaylistEndpoint && nav.watchPlaylistEndpoint.playlistId) });
+      }
+    }
+    return;
+  }
+
+  if (node.playlistPanelVideoRenderer && node.playlistPanelVideoRenderer.videoId) {
+    var pv = node.playlistPanelVideoRenderer;
+    var pVid = String(pv.videoId);
+    if (!seen[pVid]) {
+      var pTitle = (pv.title && Array.isArray(pv.title.runs)) ? pv.title.runs.map(function (x) { return x.text || ""; }).join("") : "";
+      if (pTitle) {
+        seen[pVid] = true;
+        var pArtist = (pv.longBylineText && Array.isArray(pv.longBylineText.runs) && pv.longBylineText.runs[0] && pv.longBylineText.runs[0].text) || "YouTube Music";
+        var pDur = parseDurationText(pv.lengthText && Array.isArray(pv.lengthText.runs) && pv.lengthText.runs[0] && pv.lengthText.runs[0].text);
+        var pThumbs = (pv.thumbnail && Array.isArray(pv.thumbnail.thumbnails)) ? pv.thumbnail.thumbnails : [];
+        var pArt = pThumbs.length ? String(pThumbs[pThumbs.length - 1].url || "") : ("https://i.ytimg.com/vi/" + pVid + "/hqdefault.jpg");
+        var cleanPA = cleanText(pArtist.replace(/\s*-\s*Topic$/i, ""));
+        out.push({
+          id: "yt_" + pVid,
+          videoId: pVid,
+          url: "https://www.youtube.com/watch?v=" + pVid,
+          title: cleanSongTitle(pTitle, cleanPA) || cleanText(pTitle),
+          rawTitle: cleanText(pTitle),
+          artist: cleanPA,
+          album: "YouTube Music · Supermix",
+          artwork: pArt,
+          duration: pDur
+        });
+      }
+    }
+    return;
+  }
+
+  if (Array.isArray(node)) {
+    for (var i = 0; i < node.length; i++) walkYTMTracks(node[i], out, seen, playlistHints, depth + 1);
+  } else {
+    var keys = Object.keys(node);
+    for (var k = 0; k < keys.length; k++) walkYTMTracks(node[keys[k]], out, seen, playlistHints, depth + 1);
+  }
+}
+
+async function postYTMInnerTube(path, payload) {
+  try {
+    var body = Object.assign({
+      context: {
+        client: {
+          clientName: "WEB_REMIX",
+          clientVersion: "1.20260401.01.00",
+          hl: "vi",
+          gl: "VN"
+        }
+      }
+    }, payload || {});
+    var res = await axios.post(
+      "https://music.youtube.com/youtubei/v1/" + path + "?prettyPrint=false",
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": DESKTOP_UA,
+          "Origin": "https://music.youtube.com",
+          "Referer": "https://music.youtube.com/",
+          "X-YouTube-Client-Name": "67",
+          "X-YouTube-Client-Version": "1.20260401.01.00"
+        },
+        timeout: 8000
+      }
+    );
+    var d = res.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return null; } }
+    return d;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchYTMPersonalizedBrowse(browseId, mode) {
+  var data = await postYTMInnerTube("browse", { browseId: browseId || "FEmusic_home" });
+  var out = [];
+  var seen = {};
+  var playlistHints = [];
+  if (data) walkYTMTracks(data, out, seen, playlistHints, 0);
+
+  if (mode === "supermix") {
+    var mixHint = null;
+    for (var i = 0; i < playlistHints.length; i++) {
+      if (/(supermix|my mix|tuyển tập|hỗn hợp|radio)/i.test(playlistHints[i].title)) {
+        mixHint = playlistHints[i];
+        break;
+      }
+    }
+    if (mixHint) {
+      var mixOut = [];
+      var mixSeen = {};
+      var mixResp = mixHint.isWatchPlaylist
+        ? await postYTMInnerTube("next", { playlistId: mixHint.id, isAudioOnly: true })
+        : await postYTMInnerTube("browse", { browseId: mixHint.id });
+      if (mixResp) walkYTMTracks(mixResp, mixOut, mixSeen, null, 0);
+      if (mixOut.length) return mixOut;
+    }
+    var rdmResp = await postYTMInnerTube("next", { playlistId: "RDTMAK5uy_kset8DisdE7LSD4TNjEVvrKRTmG7a56sY", isAudioOnly: true });
+    if (rdmResp) {
+      var rdmOut = [];
+      walkYTMTracks(rdmResp, rdmOut, {}, null, 0);
+      if (rdmOut.length) return rdmOut;
+    }
+  }
+
+  if (!out.length && browseId === "FEmusic_liked_videos") {
+    var lmData = await postYTMInnerTube("browse", { browseId: "VLLM" });
+    if (lmData) walkYTMTracks(lmData, out, seen, null, 0);
+  }
+  return out;
+}
+
 module.exports = {
   platform: "YouTube Music",
   author: "Meine Audio Team",
-  version: "1.0.5",
+  version: "1.1.0",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 
   getTopLists: async function () {
-    return [
-      {
-        title: "YouTube Music Việt Nam & Toàn Cầu",
+    var groups = [];
+    if (isYTMAuthSignedIn()) {
+      groups.push({
+        title: "Đề xuất cho bạn",
         data: [
           {
-            id: "yt_vpop",
-            title: "V-Pop Thịnh Hành YouTube VN",
-            q: "Sơn Tùng M-TP HIEUTHUHAI Official Music Video",
-            description: "Các ca khúc V-Pop lượt xem cao nhất trên YouTube Việt Nam · Full Track",
+            id: "ytm_home",
+            browseId: "FEmusic_home",
+            title: "Đề xuất cho bạn (Home Mix)",
+            description: "Gợi ý cá nhân hóa trực tiếp từ trang chủ YouTube Music của bạn",
             coverImg: "https://i.ytimg.com/vi/6t-MjBazs3o/hqdefault.jpg"
           },
           {
-            id: "yt_vinahouse",
-            title: "Nhạc Trẻ Remix & Vinahouse Hot",
-            q: "Tăng Duy Tân Hòa Minzy Official Audio",
-            description: "Remix sôi động & Hit V-Pop Việt Nam · Full Track",
+            id: "ytm_supermix",
+            browseId: "FEmusic_home",
+            mode: "supermix",
+            title: "My Supermix",
+            description: "Danh sách trộn cá nhân theo gu nghe nhạc trên YouTube Music",
             coverImg: "https://i.ytimg.com/vi/xypzMU5mMPY/hqdefault.jpg"
           },
           {
-            id: "yt_lofi_vn",
-            title: "Lofi & Ballad Chill Việt Nam",
-            q: "Đen Vâu Vũ Hà Anh Tuấn Official MV",
-            description: "Ballad Acoustic & Rap Chill Việt Nam thịnh hành",
+            id: "ytm_liked",
+            browseId: "FEmusic_liked_videos",
+            title: "Bài hát đã thích (Liked Music)",
+            description: "Kho bài hát bạn đã nhấn Thích trên tài khoản YouTube Music",
             coverImg: "https://i.ytimg.com/vi/FN7ALfpGxiI/hqdefault.jpg"
           },
           {
-            id: "yt_global",
-            title: "US-UK & Global Top Music",
-            q: "Taylor Swift The Weeknd Official Audio",
-            description: "Nhạc quốc tế mới phát hành nổi bật trên YouTube Music",
+            id: "ytm_listen_again",
+            browseId: "FEmusic_listen_again",
+            title: "Nghe lại (Listen Again)",
+            description: "Những ca khúc bạn nghe gần đây trên YouTube Music",
             coverImg: "https://i.ytimg.com/vi/kffacxfA7G4/hqdefault.jpg"
           }
         ]
-      }
-    ];
+      });
+    }
+
+    groups.push({
+      title: "YouTube Music Việt Nam & Toàn Cầu",
+      data: [
+        {
+          id: "yt_vpop",
+          title: "V-Pop Thịnh Hành YouTube VN",
+          q: "Sơn Tùng M-TP HIEUTHUHAI Official Music Video",
+          description: "Các ca khúc V-Pop lượt xem cao nhất trên YouTube Việt Nam · Full Track",
+          coverImg: "https://i.ytimg.com/vi/6t-MjBazs3o/hqdefault.jpg"
+        },
+        {
+          id: "yt_vinahouse",
+          title: "Nhạc Trẻ Remix & Vinahouse Hot",
+          q: "Tăng Duy Tân Hòa Minzy Official Audio",
+          description: "Remix sôi động & Hit V-Pop Việt Nam · Full Track",
+          coverImg: "https://i.ytimg.com/vi/xypzMU5mMPY/hqdefault.jpg"
+        },
+        {
+          id: "yt_lofi_vn",
+          title: "Lofi & Ballad Chill Việt Nam",
+          q: "Đen Vâu Vũ Hà Anh Tuấn Official MV",
+          description: "Ballad Acoustic & Rap Chill Việt Nam thịnh hành",
+          coverImg: "https://i.ytimg.com/vi/FN7ALfpGxiI/hqdefault.jpg"
+        },
+        {
+          id: "yt_global",
+          title: "US-UK & Global Top Music",
+          q: "Taylor Swift The Weeknd Official Audio",
+          description: "Nhạc quốc tế mới phát hành nổi bật trên YouTube Music",
+          coverImg: "https://i.ytimg.com/vi/kffacxfA7G4/hqdefault.jpg"
+        }
+      ]
+    });
+    return groups;
   },
 
   getTopListDetail: async function (topListItem) {
+    if (topListItem && topListItem.browseId && isYTMAuthSignedIn()) {
+      var personal = await fetchYTMPersonalizedBrowse(topListItem.browseId, topListItem.mode || "");
+      if (personal.length) {
+        return { isEnd: true, musicList: personal };
+      }
+    }
     var q = (topListItem && topListItem.q) || "Sơn Tùng M-TP Official MV";
     var list = await searchYTM(q);
     return { isEnd: true, musicList: list };

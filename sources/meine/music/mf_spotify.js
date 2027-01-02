@@ -2,14 +2,58 @@
 
 var axios = require("axios");
 
-var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 var DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-var MIN_FULL_BYTES = 1200000;
-var cachedSCClientId = null;
-var spotifyCoverCache = {};
-var ARTIST_NOISE_RE = /\b(?:official|topic|vevo|entertainment|channel|music|records|labels)\b/gi;
-var UNWANTED_VARIANT_RE = /(?:^|\s)(remix|rmx|mix|vinahouse|karaoke|instrumental|off\s*vocal|cover|live|lofi|lo\s+fi|8d|nightcore|slowed|slow|sped\s+up|speed\s+up|speedup|spedup|mashup|mash\s+up|mash|bootleg|dj|edit|vip|acoustic|teaser|short\s+ver|reaction|nonstop|bass\s+boost|reverb|piano|guitar|beat|khong\s+loi|nhac\s+nen|che|parody|tiktok|1\s+hour|download|bgm|ost|ai|ver\s+2)(?=$|\s)/g;
-var VN_DIACRITIC_RE = /[\u00c0-\u024f\u1e00-\u1eff]/;
+var PATHFINDER_V1 = "https://api-partner.spotify.com/pathfinder/v1/query";
+var SPOTIFY_API = "https://api.spotify.com/v1";
+var SPCLIENT_LYRICS = "https://spclient.wg.spotify.com/color-lyrics/v2/track/";
+
+var PF_HASHES = {
+  searchDesktop: "75bbf6bfcfdf85b8fc828419d34f920740a6e3912b5489707484f2c90057a1c1",
+  fetchPlaylist: "bb67e0af06e8d6f52b531f97468ee4acd44cd0f82b988e15c2ea47b1148efc77",
+  home: "d62af2714f2623c923cc9eeca4b954a6",
+  fetchLibraryTracks: "087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240",
+  libraryV3: "9f4da031f81274d572cfedaf6fc57a737c84b43d572952200b2c369156886e46",
+  getTrack: "26cd58ab86ebba80196c41c3d48a4324c619e9a9d7df26ecca22417e0c50c6a4"
+};
+
+var EDITORIAL_CHARTS = [
+  {
+    id: "37i9dQZEVXbLdGSmz6xilI",
+    title: "Top 50 - Vietnam",
+    description: "Bảng xếp hạng 50 bài hát được nghe nhiều nhất hàng ngày tại Việt Nam trên Spotify",
+    coverImg: "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_vn_default.jpg"
+  },
+  {
+    id: "37i9dQZEVXbK4fwx2r07XW",
+    title: "Viral 50 - Vietnam",
+    description: "50 ca khúc lan truyền nhanh nhất tại Việt Nam trên Spotify",
+    coverImg: "https://charts-images.scdn.co/assets/locale_en/viral/daily/region_vn_default.jpg"
+  },
+  {
+    id: "37i9dQZF1DX0F4i7Q9pshJ",
+    title: "Hot Hits Vietnam",
+    description: "Những bản hit V-Pop và quốc tế nóng nhất tại Việt Nam",
+    coverImg: "https://i.scdn.co/image/ab67706f00000002d073e656e546e43bc387ad79"
+  },
+  {
+    id: "37i9dQZEVXbMDoHDwVN2tF",
+    title: "Top 50 - Global",
+    description: "Top 50 ca khúc được phát nhiều nhất toàn cầu trên Spotify",
+    coverImg: "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_global_default.jpg"
+  },
+  {
+    id: "37i9dQZF1DX9tPFwDMOaN1",
+    title: "K-Pop ON! (온)",
+    description: "Playlist K-Pop chính thức hàng đầu của Spotify",
+    coverImg: "https://i.scdn.co/image/ab67706f000000029249b35f23fb596b6f006a15"
+  },
+  {
+    id: "37i9dQZF1DWUa8ZRTfalHk",
+    title: "Pop Rising",
+    description: "Những bản Pop mới nổi bật nhất trên Spotify",
+    coverImg: "https://i.scdn.co/image/ab67706f000000025ea54b91b073c2776b966e7b"
+  }
+];
 
 function cleanText(s) {
   return String(s || "")
@@ -17,417 +61,199 @@ function cleanText(s) {
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
+    .replace(/\u00a0/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function normText(s) {
-  return cleanText(s)
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[đĐ]/g, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]+/g, " ")
-    .trim();
-}
-
-function stableContentHash(title, artist) {
-  var key = normText(title) + "|" + normText(artist);
-  var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
-  for (var i = 0; i < key.length; i++) {
-    var c = key.charCodeAt(i);
-    h1 ^= c;
-    h1 = Math.imul(h1, 0x01000193);
-    h2 ^= (c + i);
-    h2 = Math.imul(h2, 0x85ebca6b);
-  }
-  return ("00000000" + (h1 >>> 0).toString(16)).slice(-8) + ("00000000" + (h2 >>> 0).toString(16)).slice(-8);
-}
-
-function normVnAccented(s) {
-  return cleanText(s)
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/òa/g, "oà").replace(/óa/g, "oá").replace(/ỏa/g, "oả").replace(/õa/g, "oã").replace(/ọa/g, "oạ")
-    .replace(/òe/g, "oè").replace(/óe/g, "oé").replace(/ỏe/g, "oẻ").replace(/õe/g, "oẽ").replace(/ọe/g, "oẹ")
-    .replace(/ùy/g, "uỳ").replace(/úy/g, "uý").replace(/ủy/g, "uỷ").replace(/ũy/g, "uỹ").replace(/ụy/g, "uỵ");
-}
-
-function tokenizeAccentedWords(s) {
-  var f = normVnAccented(s);
-  if (!f) return [];
-  return f.match(/[a-z0-9\u00c0-\u024f\u1e00-\u1eff\u0400-\u04ff]+|[\u4e00-\u9fff]|[\u3040-\u30ff]+|[\uac00-\ud7af]+/g) || [];
-}
-
-function computeVnDiacriticMismatchCount(rawA, rawB) {
-  var aNorm = normVnAccented(rawA);
-  var bNorm = normVnAccented(rawB);
-  if (!VN_DIACRITIC_RE.test(aNorm) || !VN_DIACRITIC_RE.test(bNorm)) return { mismatches: 0, matched: 0 };
-  var aWords = tokenizeAccentedWords(aNorm);
-  var bWords = tokenizeAccentedWords(bNorm);
-  var aMap = {}, bMap = {}, i, fk;
-  for (i = 0; i < aWords.length; i++) {
-    fk = normText(aWords[i]);
-    if (!fk) continue;
-    if (!aMap[fk]) aMap[fk] = {};
-    aMap[fk][aWords[i]] = true;
-  }
-  for (i = 0; i < bWords.length; i++) {
-    fk = normText(bWords[i]);
-    if (!fk) continue;
-    if (!bMap[fk]) bMap[fk] = {};
-    bMap[fk][bWords[i]] = true;
-  }
-  var mismatches = 0, matched = 0;
-  for (var k in aMap) {
-    if (!bMap[k]) continue;
-    matched++;
-    var same = false;
-    for (var aw in aMap[k]) {
-      if (bMap[k][aw]) { same = true; break; }
-    }
-    if (!same) mismatches++;
-  }
-  return { mismatches: mismatches, matched: matched };
-}
-
-function tokenizeTrackWords(s) {
-  var f = normText(s);
-  if (!f) return [];
-  return f.match(/[a-z0-9\u0400-\u04ff]+|[\u4e00-\u9fff]|[\u3040-\u30ff]+|[\uac00-\ud7af]+/g) || [];
-}
-
-function tokenSetF1(toksA, toksB) {
-  if (!toksA.length || !toksB.length) return 0;
-  var mapA = {}, mapB = {}, sizeA = 0, sizeB = 0, inter = 0, i;
-  for (i = 0; i < toksA.length; i++) { if (!mapA[toksA[i]]) { mapA[toksA[i]] = 1; sizeA++; } }
-  for (i = 0; i < toksB.length; i++) { if (!mapB[toksB[i]]) { mapB[toksB[i]] = 1; sizeB++; } }
-  for (var k in mapA) { if (mapB[k]) inter++; }
-  return (2 * inter) / (sizeA + sizeB);
-}
-
-function stripArtistNoise(raw) {
-  var s = String(raw || "").replace(/\s*-\s*topic$/i, "").replace(/([a-z0-9])vevo$/i, "$1").replace(ARTIST_NOISE_RE, " ").replace(/\s+/g, " ").trim();
-  if (/^(?:unknown(?:\s+artist)?|various(?:\s+artists)?|topic|official|vevo|entertainment|records|labels|channel|youtube(?:\s+music)?|soundcloud|music|n\/a|none|null|undefined)$/i.test(s)) return "";
-  return s;
-}
-
-function splitArtistSegs(raw) {
-  var cleaned = String(raw || "").replace(/&amp;/gi, "&").replace(/\s*(?:\bfeat\.?|\bft\.?|\bfeaturing|\bwith)\s+/gi, ",");
-  var parts = cleaned.split(/[,&/;+|×]|\s+x\s+/i);
-  var out = [];
-  for (var i = 0; i < parts.length; i++) {
-    var s = stripArtistNoise(parts[i]);
-    if (!s) continue;
-    var pm = /^([^(]+)\(([^)]+)\)\s*$/.exec(s);
-    if (pm) {
-      var b = stripArtistNoise(pm[1]), inn = stripArtistNoise(pm[2]);
-      if (b) out.push(b);
-      if (inn) out.push(inn);
-    } else { out.push(s); }
-  }
-  return out;
-}
-
-function computeArtistOverlap(wantArtist, candArtist) {
-  var tSegs = splitArtistSegs(wantArtist);
-  if (!tSegs.length) return { required: false, overlap: 1.0 };
-  var cSegs = splitArtistSegs(candArtist);
-  if (!cSegs.length) return { required: true, overlap: 0.0 };
-  var best = 0;
-  for (var i = 0; i < tSegs.length; i++) {
-    var tToks = tokenizeTrackWords(tSegs[i]);
-    if (!tToks.length) continue;
-    var tComp = tToks.join("");
-    for (var j = 0; j < cSegs.length; j++) {
-      var cToks = tokenizeTrackWords(cSegs[j]);
-      if (!cToks.length) continue;
-      if (tComp.length >= 4 && tComp === cToks.join("")) return { required: true, overlap: 1.0 };
-      var f1 = tokenSetF1(tToks, cToks);
-      if (f1 > best) best = f1;
-    }
-  }
-  var fullF1 = tokenSetF1(tokenizeTrackWords(tSegs.join(" ")), tokenizeTrackWords(cSegs.join(" ")));
-  if (fullF1 > best) best = fullF1;
-  return { required: true, overlap: best };
-}
-
-function extractVariantSet(rawTitle) {
-  var f = normText(rawTitle);
-  var tags = {};
-  if (!f) return tags;
-  UNWANTED_VARIANT_RE.lastIndex = 0;
-  var m;
-  while ((m = UNWANTED_VARIANT_RE.exec(f)) !== null) {
-    var norm = m[1].replace(/\s+/g, " ");
-    if (norm === "lo fi") norm = "lofi";
-    else if (norm === "rmx") norm = "remix";
-    else if (norm === "speed up" || norm === "speedup" || norm === "spedup") norm = "sped up";
-    else if (norm === "slow") norm = "slowed";
-    else if (norm === "mash up" || norm === "mash") norm = "mashup";
-    else if (norm === "offvocal") norm = "off vocal";
-    tags[norm] = true;
-  }
-  return tags;
-}
-
-function stripTitleMeta(raw) {
-  return cleanText(raw)
-    .replace(/\s*[\(\[](?:official\s*(?:music\s*)?(?:video|mv|audio|lyric(?:s)?)|lyrics?\s*video|visualizer|hd|4k|320\s*kbps|lossless|flac|mv|audio)[^\)\]]*[\)\]]/gi, "")
-    .replace(/\s*[\(\[](?:feat\.?|ft\.?|featuring|with|prod\.?\s*by)\b[^\)\]]*[\)\]]/gi, "")
-    .replace(/\s*[\(\[](?:explicit|clean|original|album|single|standard|deluxe|bonus|remaster(?:ed)?)(?:\s+(?:ver\.?|version|edition|\d{4}))?[^\)\]]*[\)\]]/gi, "")
-    .replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.+$/i, "")
-    .replace(/\s*\|\s*(?:official|mv|lyric|audio).*$/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function computeTitleF1(wantTitle, candTitle, wantArtist) {
-  var tClean = stripTitleMeta(wantTitle);
-  var tToks = tokenizeTrackWords(tClean);
-  var cClean = stripTitleMeta(candTitle);
-  var cToks = tokenizeTrackWords(cClean);
-  if (!tToks.length || !cToks.length) return 0;
-  function evalPair(a, b, aRaw, bRaw) {
-    if (!a.length || !b.length) return 0;
-    var ac = a.join(""), bc = b.join("");
-    var f1 = (ac.length >= 4 && ac === bc) ? 1.0 : tokenSetF1(a, b);
-    if (a.length >= 2 && b.length > a.length) {
-      if ((" " + b.join(" ") + " ").indexOf(" " + a.join(" ") + " ") < 0) f1 *= 0.72;
-    }
-    var vn = computeVnDiacriticMismatchCount(aRaw, bRaw);
-    if (vn.mismatches > 0 && vn.matched > 0) {
-      f1 = Math.max(0, f1 * (1 - (vn.mismatches * 0.85) / Math.max(1, vn.matched)));
-    }
-    return f1;
-  }
-  var best = evalPair(tToks, cToks, tClean, cClean);
-  if (wantArtist) {
-    var parts = cClean.split(/\s+[-–—]\s+/);
-    if (parts.length === 2) {
-      if (computeArtistOverlap(wantArtist, parts[0]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[1]), tClean, parts[1]));
-      else if (computeArtistOverlap(wantArtist, parts[1]).overlap >= 0.6) best = Math.max(best, evalPair(tToks, tokenizeTrackWords(parts[0]), tClean, parts[0]));
-    }
-  }
-  return best;
-}
-
-function verifyTrackIdentity4Gate(wantTitle, wantArtist, targetDur, candTitle, candArtist, candDur) {
-  if (!wantTitle || !candTitle) return { ok: false, score: 0 };
-  var wTags = extractVariantSet(wantTitle), cTags = extractVariantSet(candTitle);
-  for (var tag in cTags) { if (!wTags[tag]) return { ok: false, score: 0 }; }
-  var titleF1 = computeTitleF1(wantTitle, candTitle, wantArtist);
-  if (titleF1 < 0.72) return { ok: false, score: 0 };
-  var artCheck = computeArtistOverlap(wantArtist, candArtist);
-  var effArt = artCheck.overlap;
-  var uploaderWaived = false;
-  if (artCheck.required && effArt < 0.6) {
-    var tp = stripTitleMeta(candTitle).split(/\s+[-–—]\s+/);
-    if (tp.length === 2) {
-      var la = computeArtistOverlap(wantArtist, tp[0]).overlap, ra = computeArtistOverlap(wantArtist, tp[1]).overlap;
-      var bs = Math.max(la, ra);
-      var otherTitle = la >= ra ? tp[1] : tp[0];
-      var otherF1 = computeTitleF1(wantTitle, otherTitle, "");
-      var otherVn = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), otherTitle);
-      if (bs >= 0.75 && otherF1 >= 0.92 && otherVn.mismatches === 0) {
-        effArt = bs;
-        uploaderWaived = true;
-      }
-    }
-  }
-  if (artCheck.required && effArt < 0.6) return { ok: false, score: 0 };
-  var cDur = Number(candDur || 0), tDur = Number(targetDur || 0);
-  if (cDur > 0 && cDur < 45) return { ok: false, score: 0 };
-  if (tDur > 15 && cDur > 0 && Math.abs(cDur - tDur) > 12) return { ok: false, score: 0 };
-  var vnCheck = computeVnDiacriticMismatchCount(stripTitleMeta(wantTitle), stripTitleMeta(candTitle));
-  var score = Math.round(titleF1 * 70) + (artCheck.required ? Math.round(effArt * 30) : 12) - vnCheck.mismatches * 18 - (uploaderWaived ? 8 : 0);
-  if (tDur > 15 && cDur > 0) { var diff = Math.abs(cDur - tDur); score += diff <= 4 ? 24 : Math.max(0, 16 - diff); }
-  return { ok: true, score: Math.max(0, score) };
-}
-
-function pickValidSCTranscoding(tr) {
-  if (!tr || tr.policy === "SNIP" || tr.monetization_model === "SUB_HIGH_TIER") return null;
-  var tcs = (tr.media && Array.isArray(tr.media.transcodings)) ? tr.media.transcodings : [];
-  var hlsMp4 = null;
-  for (var j = 0; j < tcs.length; j++) {
-    var tc = tcs[j];
-    if (!tc || !tc.url || tc.snipped) continue;
-    var uLow = String(tc.url).toLowerCase();
-    if (uLow.indexOf("/preview/") >= 0 || uLow.indexOf("encrypted") >= 0) continue;
-    var proto = String((tc.format && tc.format.protocol) || "").toLowerCase();
-    var mime = String((tc.format && tc.format.mime_type) || "").toLowerCase();
-    if (proto.indexOf("encrypted") >= 0 || mime.indexOf("ogg") >= 0 || mime.indexOf("opus") >= 0) continue;
-    if (proto === "progressive") return tc;
-    if (!hlsMp4 && proto === "hls" && mime.indexOf("audio/mp4") >= 0 && mime.indexOf("mpegurl") < 0) hlsMp4 = tc;
-  }
-  return hlsMp4;
 }
 
 function hdCover(u) {
   var s = String(u || "").trim().replace(/^http:\/\//i, "https://");
   if (!s) return "";
-  s = s.replace(/\/\d+x\d+bb\.(jpg|png|webp)/i, "/600x600bb.$1");
   s = s.replace(/^https:\/\/image-cdn-[^/]+\.spotifycdn\.com\/image\//i, "https://i.scdn.co/image/");
   s = s.replace("ab67616d00001e02", "ab67616d0000b273");
   s = s.replace("ab67616d00004851", "ab67616d0000b273");
   return s;
 }
 
-function verifyAudioSize(url) {
-  var u = String(url || "").trim();
-  if (!u || !/^https?:\/\//i.test(u)) return false;
-  if (u.indexOf("/preview/") >= 0 || u.indexOf("p.scdn.co/mp3-preview") >= 0) return false;
-  return true;
+function pickBestCover(sources, fallback) {
+  if (!Array.isArray(sources) || !sources.length) return hdCover(fallback || "");
+  var best = null;
+  var bestW = -1;
+  for (var i = 0; i < sources.length; i++) {
+    var src = sources[i];
+    if (!src || !src.url) continue;
+    var w = Number(src.width || src.maxWidth || 0);
+    if (best === null || w > bestW) {
+      best = src.url;
+      bestW = w;
+    }
+  }
+  return hdCover(best || fallback || "");
 }
 
-async function hydrateAppleDurations(rows, country) {
-  var ids = [];
-  for (var i = 0; i < rows.length; i++) {
-    var rawId = String((rows[i] && rows[i].id) || "").replace(/\D+/g, "");
-    if (rawId) ids.push(rawId);
-  }
-  if (!ids.length) return {};
+function extractSpotifyId(raw) {
+  var s = String(raw || "").trim();
+  if (!s) return "";
+  if (s.indexOf("spotify:track:") === 0) s = s.slice(14);
+  else if (s.indexOf("spotify:playlist:") === 0) s = s.slice(17);
+  else if (s.indexOf("sp_") === 0) s = s.slice(3);
+  else if (s.indexOf("pl_") === 0) s = s.slice(3);
+  var m = s.match(/([A-Za-z0-9]{22})/);
+  return m ? m[1] : "";
+}
+
+function getAuthStatus() {
   try {
-    var lr = await axios.get("https://itunes.apple.com/lookup", {
-      params: { id: ids.join(","), country: country || "vn", entity: "song" },
-      headers: { "User-Agent": UA },
-      timeout: 3500
-    });
-    var ld = lr.data;
-    if (typeof ld === "string") { try { ld = JSON.parse(ld.trim()); } catch (e) {} }
-    var res = (ld && Array.isArray(ld.results)) ? ld.results : [];
-    var map = {};
-    for (var j = 0; j < res.length; j++) {
-      var it = res[j];
-      if (!it || !it.trackId) continue;
-      map[String(it.trackId)] = {
-        duration: Math.round(Number(it.trackTimeMillis || 0) / 1000),
-        album: cleanText(it.collectionName || "")
-      };
+    if (typeof __meineMusicAuthStatus === "function") {
+      var st = __meineMusicAuthStatus("mf_spotify");
+      if (st && typeof st === "object") return st;
     }
-    return map;
+  } catch (e) {}
+  return { signedIn: false, provider: "spotify", handle: "", displayName: "", userId: "" };
+}
+
+function isSignedIn() {
+  return !!getAuthStatus().signedIn;
+}
+
+function spHeaders() {
+  return {
+    "User-Agent": DESKTOP_UA,
+    "Accept": "application/json",
+    "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
+    "App-Platform": "WebPlayer",
+    "Referer": "https://open.spotify.com/",
+    "Origin": "https://open.spotify.com"
+  };
+}
+
+async function pathfinderQuery(operationName, sha256Hash, variables) {
+  try {
+    var res = await axios.get(PATHFINDER_V1, {
+      params: {
+        operationName: operationName,
+        variables: JSON.stringify(variables || {}),
+        extensions: JSON.stringify({
+          persistedQuery: { version: 1, sha256Hash: sha256Hash }
+        })
+      },
+      headers: spHeaders(),
+      timeout: 7000
+    });
+    var data = res.data;
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch (e) { return null; }
+    }
+    if (data && data.data && (!Array.isArray(data.errors) || data.data)) {
+      return data.data;
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function spotifyWebAPIGet(path, params) {
+  try {
+    var res = await axios.get(SPOTIFY_API + path, {
+      params: params || {},
+      headers: spHeaders(),
+      timeout: 7000
+    });
+    var data = res.data;
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch (e) { return null; }
+    }
+    return data && typeof data === "object" ? data : null;
   } catch (e) {
-    return {};
+    return null;
   }
 }
 
-async function resolveITunesDuration(title, artist) {
-  var term = cleanText(title + " " + artist);
-  if (!term) return 0;
-  try {
-    var sr = await axios.get("https://itunes.apple.com/search", {
-      params: { term: term, country: "vn", media: "music", entity: "song", limit: 5 },
-      headers: { "User-Agent": UA },
-      timeout: 2200
-    });
-    var sd = sr.data;
-    if (typeof sd === "string") { try { sd = JSON.parse(sd.trim()); } catch (e) {} }
-    var srows = (sd && Array.isArray(sd.results)) ? sd.results : [];
-    for (var j = 0; j < srows.length; j++) {
-      var r = srows[j];
-      var sec = Math.round(Number((r && r.trackTimeMillis) || 0) / 1000);
-      if (sec < 45 || sec > 900) continue;
-      if (verifyTrackIdentity4Gate(title, artist, 0, r.trackName || "", r.artistName || "", sec).ok) return sec;
-    }
-  } catch (e) {}
-  return 0;
+function mapPathfinderTrack(node, fallbackAlbum, fallbackCover) {
+  if (!node || typeof node !== "object") return null;
+  var tr = node.data || node.track || node;
+  if (!tr || typeof tr !== "object") return null;
+  if (tr.__typename && tr.__typename !== "Track" && tr.__typename !== "TrackResponseWrapper") {
+    if (tr.itemV2 && tr.itemV2.data) tr = tr.itemV2.data;
+    else if (tr.track && tr.track.data) tr = tr.track.data;
+  }
+  var tid = extractSpotifyId(tr.id || tr.uri || "");
+  var title = cleanText(tr.name || tr.title || "");
+  if (!tid || !title) return null;
+
+  var artistNames = [];
+  var artistList = (tr.artists && Array.isArray(tr.artists.items)) ? tr.artists.items : (Array.isArray(tr.artists) ? tr.artists : []);
+  for (var i = 0; i < artistList.length; i++) {
+    var a = artistList[i];
+    var nm = cleanText((a && a.profile && a.profile.name) || (a && a.name) || "");
+    if (nm) artistNames.push(nm);
+  }
+  var artist = artistNames.join(", ") || "Spotify";
+
+  var albumObj = tr.albumOfTrack || tr.album || {};
+  var album = cleanText(albumObj.name || fallbackAlbum || "Spotify");
+  var coverSources = (albumObj.coverArt && Array.isArray(albumObj.coverArt.sources))
+    ? albumObj.coverArt.sources
+    : (Array.isArray(albumObj.images) ? albumObj.images : []);
+  var artwork = pickBestCover(coverSources, fallbackCover);
+
+  var durMs = Number(
+    (tr.duration && tr.duration.totalMilliseconds)
+    || (tr.trackDuration && tr.trackDuration.totalMilliseconds)
+    || tr.duration_ms
+    || 0
+  );
+  var durSec = durMs > 1000 ? Math.round(durMs / 1000) : Math.round(Number(tr.duration || 0));
+  var isrc = cleanText((tr.external_ids && tr.external_ids.isrc) || tr.isrc || "");
+
+  return {
+    id: "sp_" + tid,
+    spotifyId: tid,
+    isrc: isrc,
+    title: title,
+    artist: artist,
+    album: album,
+    artwork: artwork,
+    duration: durSec,
+    platform: "spotify"
+  };
 }
 
-async function getSCClientId() {
-  try {
-    if (typeof __nativeSoundCloudClientID === "function") {
-      var n = __nativeSoundCloudClientID();
-      if (n) { cachedSCClientId = String(n); return cachedSCClientId; }
-    }
-    if (typeof globalThis !== "undefined" && globalThis.__scClientId) {
-      cachedSCClientId = String(globalThis.__scClientId);
-      return cachedSCClientId;
-    }
-  } catch (e) {}
-  if (cachedSCClientId) return cachedSCClientId;
-  try {
-    var htmlRes = await axios.get("https://soundcloud.com", { headers: { "User-Agent": DESKTOP_UA }, timeout: 5500 });
-    var scripts = String(htmlRes.data || "").match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[^"']+\.js/g) || [];
-    var tail = scripts.slice(-4).reverse();
-    for (var i = 0; i < tail.length; i++) {
-      try {
-        var jsRes = await axios.get(tail[i], { headers: { "User-Agent": DESKTOP_UA }, timeout: 4500 });
-        var m = String(jsRes.data || "").match(/client_id\s*[:=]\s*["']([a-zA-Z0-9]{24,40})["']/);
-        if (m && m[1]) { cachedSCClientId = m[1]; return cachedSCClientId; }
-      } catch (e) {}
-    }
-  } catch (e) {}
-  return null;
-}
+function mapWebAPITrack(tr, fallbackAlbum, fallbackCover) {
+  if (!tr || typeof tr !== "object") return null;
+  if (tr.track && typeof tr.track === "object") tr = tr.track;
+  var tid = extractSpotifyId(tr.id || tr.uri || "");
+  var title = cleanText(tr.name || "");
+  if (!tid || !title) return null;
 
-async function resolveViaSoundCloudFull(title, artist, targetDur) {
-  var cid = await getSCClientId();
-  if (!cid) return null;
-  var q = cleanText(title + " " + artist);
-  try {
-    var res = await axios.get("https://api-v2.soundcloud.com/search/tracks", {
-      params: { q: q, limit: 12, client_id: cid },
-      headers: { "User-Agent": DESKTOP_UA },
-      timeout: 6500
-    });
-    var col = (res.data && Array.isArray(res.data.collection)) ? res.data.collection : [];
-    var best = null, bestScore = -999;
-    for (var i = 0; i < col.length; i++) {
-      var tr = col[i];
-      var pick = pickValidSCTranscoding(tr);
-      if (!pick) continue;
-      var durSec = Math.round(Number(tr.duration || 0) / 1000);
-      if (durSec < 45 || durSec > 900) continue;
-      var candTitle = cleanText(tr.title || "");
-      var candArtist = cleanText((tr.user && tr.user.username) || "");
-      var check = verifyTrackIdentity4Gate(title, artist, targetDur, candTitle, candArtist, durSec);
-      if (!check.ok) continue;
-      if (check.score > bestScore) {
-        bestScore = check.score;
-        best = { tc: pick, title: candTitle, artist: candArtist, duration: durSec };
-      }
-    }
-    if (!best || bestScore < 60) return null;
-    var sep = best.tc.url.indexOf("?") >= 0 ? "&" : "?";
-    var sr = await axios.get(best.tc.url + sep + "client_id=" + encodeURIComponent(cid), { headers: { "User-Agent": DESKTOP_UA }, timeout: 6000 });
-    if (sr.data && sr.data.url && String(sr.data.url).indexOf("http") === 0) {
-      return {
-        url: String(sr.data.url),
-        headers: { "User-Agent": DESKTOP_UA },
-        matchedTitle: best.title,
-        matchedArtist: best.artist,
-        matchedDuration: best.duration
-      };
-    }
-  } catch (e) {}
-  return null;
-}
+  var artistNames = [];
+  var artists = Array.isArray(tr.artists) ? tr.artists : [];
+  for (var i = 0; i < artists.length; i++) {
+    var nm = cleanText(artists[i] && artists[i].name);
+    if (nm) artistNames.push(nm);
+  }
+  var albumObj = tr.album || {};
+  var artwork = pickBestCover(albumObj.images, fallbackCover);
+  var durSec = Math.round(Number(tr.duration_ms || 0) / 1000);
+  var isrc = cleanText((tr.external_ids && tr.external_ids.isrc) || "");
 
-async function fetchSpotifyTrackCover(trackId, fallbackCover) {
-  if (!trackId) return fallbackCover;
-  if (spotifyCoverCache[trackId]) return spotifyCoverCache[trackId];
-  try {
-    var r = await axios.get("https://open.spotify.com/oembed", {
-      params: { url: "https://open.spotify.com/track/" + trackId },
-      headers: { "User-Agent": DESKTOP_UA },
-      timeout: 2200
-    });
-    var d = r.data;
-    if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) {} }
-    var thumb = d && d.thumbnail_url ? hdCover(d.thumbnail_url) : "";
-    if (thumb) {
-      spotifyCoverCache[trackId] = thumb;
-      return thumb;
-    }
-  } catch (e) {}
-  return fallbackCover;
+  return {
+    id: "sp_" + tid,
+    spotifyId: tid,
+    isrc: isrc,
+    title: title,
+    artist: artistNames.join(", ") || "Spotify",
+    album: cleanText(albumObj.name || fallbackAlbum || "Spotify"),
+    artwork: artwork,
+    duration: durSec,
+    platform: "spotify"
+  };
 }
 
 async function fetchSpotifyEmbedPlaylist(playlistId, fallbackCover) {
   try {
     var res = await axios.get("https://open.spotify.com/embed/playlist/" + encodeURIComponent(playlistId), {
       headers: { "User-Agent": DESKTOP_UA, "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8" },
-      timeout: 5500
+      timeout: 6500
     });
     var html = String(res.data || "");
     var m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
@@ -436,106 +262,285 @@ async function fetchSpotifyEmbedPlaylist(playlistId, fallbackCover) {
     var entity = data && data.props && data.props.pageProps && data.props.pageProps.state && data.props.pageProps.state.data && data.props.pageProps.state.data.entity;
     var tracks = (entity && Array.isArray(entity.trackList)) ? entity.trackList : [];
     var cover = fallbackCover;
-    if (entity && entity.coverArt && Array.isArray(entity.coverArt.sources) && entity.coverArt.sources[0] && entity.coverArt.sources[0].url) {
-      cover = entity.coverArt.sources[0].url;
-    } else if (entity && entity.visualIdentity && Array.isArray(entity.visualIdentity.image) && entity.visualIdentity.image[0] && entity.visualIdentity.image[0].url) {
-      cover = entity.visualIdentity.image[0].url;
+    if (entity && entity.coverArt && Array.isArray(entity.coverArt.sources)) {
+      cover = pickBestCover(entity.coverArt.sources, fallbackCover);
+    } else if (entity && entity.visualIdentity && Array.isArray(entity.visualIdentity.image)) {
+      cover = pickBestCover(entity.visualIdentity.image, fallbackCover);
     }
-    cover = hdCover(cover) || fallbackCover;
 
-    return tracks.map(function (tr) {
-      var title = cleanText(tr.title || "");
-      var artist = cleanText(String(tr.subtitle || "").replace(/\u00a0/g, " "));
-      var uri = String(tr.uri || "");
-      var tid = uri.indexOf("spotify:track:") === 0 ? uri.replace("spotify:track:", "") : String(tr.id || "").trim();
-      var idPart = tid || ("h_" + stableContentHash(title, artist));
-      var rawDur = Number(tr.duration || 0);
+    var out = [];
+    for (var i = 0; i < tracks.length; i++) {
+      var tr = tracks[i];
+      var tid = extractSpotifyId((tr && tr.uri) || (tr && tr.id) || "");
+      var title = cleanText(tr && tr.title);
+      if (!tid || !title) continue;
+      var rawDur = Number((tr && tr.duration) || 0);
       var durSec = rawDur > 10000 ? Math.round(rawDur / 1000) : Math.round(rawDur);
-      return {
-        id: "sp_" + idPart,
+      out.push({
+        id: "sp_" + tid,
+        spotifyId: tid,
+        isrc: "",
         title: title,
-        artist: artist,
+        artist: cleanText(tr && tr.subtitle) || "Spotify",
         album: cleanText((entity && entity.name) || "Spotify"),
         artwork: cover,
-        duration: durSec
-      };
-    }).filter(function (x) { return x.title; });
-  } catch (e) { return []; }
+        duration: durSec,
+        platform: "spotify"
+      });
+    }
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchPlaylistTracks(playlistId, fallbackCover) {
+  var pid = extractSpotifyId(playlistId);
+  if (!pid) return [];
+
+  // 1) Spotify Pathfinder GraphQL `fetchPlaylist`
+  var pfData = await pathfinderQuery("fetchPlaylist", PF_HASHES.fetchPlaylist, {
+    uri: "spotify:playlist:" + pid,
+    offset: 0,
+    limit: 50
+  });
+  var pfPl = pfData && pfData.playlistV2;
+  if (pfPl && pfPl.content && Array.isArray(pfPl.content.items)) {
+    var plName = cleanText(pfPl.name || "Spotify");
+    var plCover = pickBestCover(pfPl.images && pfPl.images.items && pfPl.images.items[0] && pfPl.images.items[0].sources, fallbackCover);
+    var pfOut = [];
+    for (var i = 0; i < pfPl.content.items.length; i++) {
+      var item = pfPl.content.items[i];
+      var mapped = mapPathfinderTrack(item && item.itemV2 && item.itemV2.data, plName, plCover);
+      if (mapped) pfOut.push(mapped);
+    }
+    if (pfOut.length) return pfOut;
+  }
+
+  // 2) Spotify Web API `/v1/playlists/{id}/tracks` (returns exact `external_ids.isrc` + 640x640 artwork!)
+  var apiData = await spotifyWebAPIGet("/playlists/" + encodeURIComponent(pid) + "/tracks", {
+    limit: 50,
+    market: "VN"
+  });
+  if (apiData && Array.isArray(apiData.items)) {
+    var apiOut = [];
+    for (var j = 0; j < apiData.items.length; j++) {
+      var m = mapWebAPITrack(apiData.items[j], "Spotify", fallbackCover);
+      if (m) apiOut.push(m);
+    }
+    if (apiOut.length) return apiOut;
+  }
+
+  // 3) First-party Spotify Embed playlist fallback (100% Spotify data, zero third-party catalogs)
+  return await fetchSpotifyEmbedPlaylist(pid, fallbackCover);
+}
+
+async function fetchUserPersonalizedPlaylists() {
+  var discovered = [];
+  var seen = {};
+
+  function addPl(pid, title, desc, cover) {
+    var id = extractSpotifyId(pid);
+    if (!id || seen[id]) return;
+    seen[id] = true;
+    discovered.push({
+      id: "pl_" + id,
+      title: cleanText(title) || "Spotify Playlist",
+      description: cleanText(desc) || "Playlist cá nhân hóa từ tài khoản Spotify của bạn",
+      coverImg: hdCover(cover) || "https://i.scdn.co/image/ab67706f00000002d073e656e546e43bc387ad79"
+    });
+  }
+
+  // 1) Pathfinder `home` (Daily Mix, Discover Weekly, Release Radar, On Repeat, Made For You)
+  var homeData = await pathfinderQuery("home", PF_HASHES.home, {
+    timeZone: "Asia/Ho_Chi_Minh",
+    sp_t: "",
+    facet: "",
+    sectionItemsLimit: 12
+  });
+  var sections = (homeData && homeData.home && homeData.home.sectionContainer && homeData.home.sectionContainer.sections && Array.isArray(homeData.home.sectionContainer.sections.items))
+    ? homeData.home.sectionContainer.sections.items
+    : [];
+  for (var s = 0; s < sections.length; s++) {
+    var sec = sections[s];
+    var secTitle = cleanText(sec && sec.data && sec.data.title && sec.data.title.text);
+    var secItems = (sec && sec.sectionItems && Array.isArray(sec.sectionItems.items)) ? sec.sectionItems.items : [];
+    for (var k = 0; k < secItems.length; k++) {
+      var content = secItems[k] && secItems[k].content && secItems[k].content.data;
+      if (!content || content.__typename !== "Playlist") continue;
+      var name = cleanText(content.name || "");
+      if (!name) continue;
+      var low = (name + " " + secTitle).toLowerCase();
+      var isMadeForYou = low.indexOf("daily mix") >= 0
+        || low.indexOf("discover weekly") >= 0
+        || low.indexOf("release radar") >= 0
+        || low.indexOf("on repeat") >= 0
+        || low.indexOf("made for") >= 0
+        || low.indexOf("dành cho bạn") >= 0
+        || low.indexOf("mix") >= 0;
+      if (isMadeForYou) {
+        var cov = pickBestCover(content.images && content.images.items && content.images.items[0] && content.images.items[0].sources, "");
+        addPl(content.uri || content.id, name, content.description || secTitle || "Made For You · Spotify", cov);
+      }
+    }
+  }
+
+  // 2) User Library Playlists (`/v1/me/playlists`)
+  var mePlaylists = await spotifyWebAPIGet("/me/playlists", { limit: 15 });
+  var plItems = (mePlaylists && Array.isArray(mePlaylists.items)) ? mePlaylists.items : [];
+  for (var p = 0; p < plItems.length; p++) {
+    var pl = plItems[p];
+    if (!pl || !pl.id) continue;
+    addPl(pl.id, pl.name, pl.description || "Playlist cá nhân · Spotify", pickBestCover(pl.images, ""));
+  }
+
+  return discovered.slice(0, 12);
+}
+
+async function fetchUserForYouTracks(mode) {
+  // 1) Liked Songs
+  if (mode === "sp_foryou_liked") {
+    var lib = await pathfinderQuery("fetchLibraryTracks", PF_HASHES.fetchLibraryTracks, { offset: 0, limit: 50 });
+    var libItems = (lib && lib.me && lib.me.library && lib.me.library.tracks && Array.isArray(lib.me.library.tracks.items))
+      ? lib.me.library.tracks.items
+      : [];
+    var out = [];
+    for (var i = 0; i < libItems.length; i++) {
+      var m = mapPathfinderTrack(libItems[i] && libItems[i].track && libItems[i].track.data, "Liked Songs", "");
+      if (m) out.push(m);
+    }
+    if (out.length) return out;
+
+    var apiLiked = await spotifyWebAPIGet("/me/tracks", { limit: 50 });
+    if (apiLiked && Array.isArray(apiLiked.items)) {
+      for (var j = 0; j < apiLiked.items.length; j++) {
+        var am = mapWebAPITrack(apiLiked.items[j], "Liked Songs", "");
+        if (am) out.push(am);
+      }
+    }
+    return out;
+  }
+
+  // 2) Personalized Mix / Discover / On Repeat
+  var personalPlaylists = await fetchUserPersonalizedPlaylists();
+  var keyword = mode === "sp_foryou_discover"
+    ? /(discover weekly|release radar)/i
+    : (mode === "sp_foryou_repeat" ? /(on repeat|repeat rewind)/i : /(daily mix|made for|dành cho bạn)/i);
+  for (var p = 0; p < personalPlaylists.length; p++) {
+    if (keyword.test(personalPlaylists[p].title)) {
+      var plTracks = await fetchPlaylistTracks(personalPlaylists[p].id, personalPlaylists[p].coverImg);
+      if (plTracks.length) return plTracks;
+    }
+  }
+
+  // Fallback to Spotify's real `/v1/me/top/tracks` and `/v1/me/player/recently-played`
+  var seen = {};
+  var merged = [];
+  function pushUnique(t) {
+    if (!t || !t.spotifyId || seen[t.spotifyId]) return;
+    seen[t.spotifyId] = true;
+    merged.push(t);
+  }
+  var topRes = await spotifyWebAPIGet("/me/top/tracks", {
+    limit: 35,
+    time_range: mode === "sp_foryou_repeat" ? "short_term" : "medium_term"
+  });
+  if (topRes && Array.isArray(topRes.items)) {
+    for (var ti = 0; ti < topRes.items.length; ti++) pushUnique(mapWebAPITrack(topRes.items[ti], "Made For You", ""));
+  }
+  if (merged.length < 15) {
+    var recentRes = await spotifyWebAPIGet("/me/player/recently-played", { limit: 30 });
+    if (recentRes && Array.isArray(recentRes.items)) {
+      for (var ri = 0; ri < recentRes.items.length; ri++) pushUnique(mapWebAPITrack(recentRes.items[ri], "Recently Played", ""));
+    }
+  }
+  if (merged.length < 10) {
+    var likedFb = await spotifyWebAPIGet("/me/tracks", { limit: 30 });
+    if (likedFb && Array.isArray(likedFb.items)) {
+      for (var li = 0; li < likedFb.items.length; li++) pushUnique(mapWebAPITrack(likedFb.items[li], "Liked Songs", ""));
+    }
+  }
+  return merged;
+}
+
+function formatLrcTimestamp(ms) {
+  var totalCs = Math.max(0, Math.round(Number(ms || 0) / 10));
+  var m = Math.floor(totalCs / 6000);
+  var s = Math.floor((totalCs % 6000) / 100);
+  var cs = totalCs % 100;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + (cs < 10 ? "0" : "") + cs;
 }
 
 module.exports = {
   platform: "Spotify",
   author: "Meine Audio Team",
-  version: "1.0.3",
+  version: "2.0.0",
   supportedSearchType: ["music"],
   cacheControl: "no-cache",
 
   getTopLists: async function () {
-    return [
-      {
-        title: "Spotify Việt Nam & Toàn Cầu",
-        data: [
-          {
-            id: "37i9dQZEVXbLdGSmz6xilI",
-            title: "Top 50 - Việt Nam",
-            description: "Spotify Daily Top Songs Vietnam · Full Track 320k/FLAC (No Previews)",
-            coverImg: "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_vn_default.jpg"
-          },
-          {
-            id: "37i9dQZEVXbK4fwx2r07XW",
-            title: "Viral 50 - Việt Nam",
-            description: "Các ca khúc lan truyền nhanh nhất tại Việt Nam trên Spotify",
-            coverImg: "https://charts-images.scdn.co/assets/locale_en/viral/daily/region_vn_default.jpg"
-          },
-          {
-            id: "37i9dQZF1DX0F4i7Q9pshJ",
-            title: "Hot Hits Vietnam",
-            description: "Những ca khúc V-Pop & quốc tế hot nhất Việt Nam",
-            coverImg: "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_vn_default.jpg"
-          },
-          {
-            id: "37i9dQZEVXbMDoHDwVN2tF",
-            title: "Top 50 - Global",
-            description: "Spotify Daily Top 50 Worldwide · Full Track 320k/FLAC",
-            coverImg: "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_global_default.jpg"
-          },
-          {
-            id: "37i9dQZEVXbLiRSasKsNU9",
-            title: "Viral 50 - Global",
-            description: "Top 50 Viral Toàn Cầu · Full Track",
-            coverImg: "https://charts-images.scdn.co/assets/locale_en/viral/daily/region_global_default.jpg"
-          }
-        ]
+    var groups = [];
+    if (isSignedIn()) {
+      var forYouItems = [
+        {
+          id: "sp_foryou_mix",
+          title: "Made For You · Daily Mix",
+          description: "Tuyển tập cá nhân hóa trực tiếp từ tài khoản Spotify của bạn",
+          coverImg: "https://i.scdn.co/image/ab67706f00000002d073e656e546e43bc387ad79"
+        },
+        {
+          id: "sp_foryou_liked",
+          title: "Liked Songs (Bài hát đã thích)",
+          description: "Kho bài hát yêu thích trong thư viện Spotify của bạn",
+          coverImg: "https://misc.scdn.co/liked-songs/liked-songs-640.png"
+        },
+        {
+          id: "sp_foryou_discover",
+          title: "Discover Weekly & Release Radar",
+          description: "Khám phá bài hát mới hàng tuần theo gu nghe nhạc của bạn",
+          coverImg: "https://i.scdn.co/image/ab67706f000000025ea54b91b073c2776b966e7b"
+        },
+        {
+          id: "sp_foryou_repeat",
+          title: "On Repeat (Nghe nhiều gần đây)",
+          description: "Các ca khúc bạn phát lặp lại nhiều nhất gần đây trên Spotify",
+          coverImg: "https://i.scdn.co/image/ab67706f000000029249b35f23fb596b6f006a15"
+        }
+      ];
+
+      var personalPlaylists = await fetchUserPersonalizedPlaylists();
+      for (var i = 0; i < personalPlaylists.length; i++) {
+        forYouItems.push(personalPlaylists[i]);
       }
-    ];
+
+      groups.push({
+        title: "Đề xuất cho bạn (For You)",
+        data: forYouItems
+      });
+    }
+
+    groups.push({
+      title: "Spotify Việt Nam & Toàn Cầu",
+      data: EDITORIAL_CHARTS
+    });
+
+    return groups;
   },
 
   getTopListDetail: async function (topListItem) {
-    var pid = (topListItem && topListItem.id) || "37i9dQZEVXbLdGSmz6xilI";
-    var cov = (topListItem && topListItem.coverImg) || "https://charts-images.scdn.co/assets/locale_en/regional/daily/region_vn_default.jpg";
-    var list = await fetchSpotifyEmbedPlaylist(pid, cov);
-    if (!list.length) {
-      try {
-        var r = await axios.get("https://rss.applemarketingtools.com/api/v2/vn/music/most-played/50/songs.json", { headers: { "User-Agent": UA }, timeout: 6500 });
-        var rows = (r.data && r.data.feed && r.data.feed.results) || [];
-        var metaMap = rows.length ? await hydrateAppleDurations(rows, "vn") : {};
-        list = rows.map(function (x) {
-          var t = cleanText(x.name || ""), a = cleanText(x.artistName || "");
-          var rid = String(x.id || "").trim();
-          var extra = metaMap[rid] || {};
-          var rawDur = Number(x.duration || x.trackTimeMillis || 0);
-          var parsedDur = rawDur > 10000 ? Math.round(rawDur / 1000) : Math.round(rawDur);
-          return {
-            id: "sp_fb_" + (rid || ("h_" + stableContentHash(t, a))),
-            title: t,
-            artist: a,
-            album: cleanText(x.collectionName || extra.album || "Spotify"),
-            artwork: hdCover(x.artworkUrl100),
-            duration: Number(extra.duration || parsedDur || 0)
-          };
-        }).filter(function (x) { return x.title; });
-      } catch (e) {}
+    var id = String((topListItem && topListItem.id) || "37i9dQZEVXbLdGSmz6xilI");
+    var cov = (topListItem && topListItem.coverImg) || "";
+    var list = [];
+
+    if (id.indexOf("sp_foryou_") === 0 && isSignedIn()) {
+      list = await fetchUserForYouTracks(id);
+      if (!list.length) {
+        list = await fetchPlaylistTracks("37i9dQZEVXbLdGSmz6xilI", EDITORIAL_CHARTS[0].coverImg);
+      }
+    } else {
+      list = await fetchPlaylistTracks(id, cov);
     }
+
     return { isEnd: true, musicList: list };
   },
 
@@ -543,89 +548,131 @@ module.exports = {
     if (type && type !== "music") return { isEnd: true, data: [] };
     var q = cleanText(query);
     if (!q) return { isEnd: true, data: [] };
-    var p = Number(page || 1);
+    var p = Math.max(1, Number(page || 1));
     var limit = 25;
     var offset = (p - 1) * limit;
-    var out = [], seen = {};
+    var out = [];
+    var seen = {};
 
-    try {
-      var res = await axios.get("https://itunes.apple.com/search", {
-        params: { term: q, country: "vn", media: "music", entity: "song", limit: limit, offset: offset },
-        headers: { "User-Agent": UA },
-        timeout: 8000
-      });
-      var d = res.data;
-      if (typeof d === "string") { try { d = JSON.parse(d.trim()); } catch (e) {} }
-      var rows = (d && Array.isArray(d.results)) ? d.results : [];
-      rows.forEach(function (r) {
-        var t = cleanText(r.trackName || ""), a = cleanText(r.artistName || "");
-        var k = normText(t) + "|" + normText(a);
-        if (!t || seen[k]) return;
-        seen[k] = true;
-        out.push({
-          id: "sp_it_" + (String(r.trackId || "").trim() || ("h_" + stableContentHash(t, a))),
-          title: t,
-          artist: a,
-          album: cleanText(r.collectionName || ""),
-          artwork: hdCover(r.artworkUrl100 || r.artworkUrl60 || ""),
-          duration: Math.round(Number(r.trackTimeMillis || 0) / 1000)
-        });
-      });
-    } catch (e) {}
-
-    if (out.length < 10) {
-      try {
-        var dz = await axios.get("https://api.deezer.com/search", { params: { q: q, index: offset, limit: limit }, headers: { "User-Agent": UA }, timeout: 6500 });
-        var drows = (dz.data && Array.isArray(dz.data.data)) ? dz.data.data : [];
-        drows.forEach(function (it) {
-          var t = cleanText(it.title || ""), a = cleanText((it.artist && it.artist.name) || "");
-          var k = normText(t) + "|" + normText(a);
-          if (!t || seen[k]) return;
-          seen[k] = true;
-          out.push({
-            id: "sp_dz_" + (String(it.id || "").trim() || ("h_" + stableContentHash(t, a))),
-            title: t,
-            artist: a,
-            album: cleanText((it.album && it.album.title) || ""),
-            artwork: (it.album && (it.album.cover_big || it.album.cover_medium)) || "",
-            duration: Number(it.duration || 0)
-          });
-        });
-      } catch (e2) {}
+    // 1) Real Spotify Pathfinder GraphQL `searchDesktop`
+    var pfData = await pathfinderQuery("searchDesktop", PF_HASHES.searchDesktop, {
+      searchTerm: q,
+      offset: offset,
+      limit: limit,
+      numberOfTopResults: 5,
+      includeAudiobooks: false,
+      includeArtistHasConcertsField: false,
+      includePreReleases: false,
+      includeLocalConcertsField: false
+    });
+    var pfTracks = (pfData && pfData.searchV2 && pfData.searchV2.tracksV2 && Array.isArray(pfData.searchV2.tracksV2.items))
+      ? pfData.searchV2.tracksV2.items
+      : [];
+    for (var i = 0; i < pfTracks.length; i++) {
+      var item = mapPathfinderTrack(pfTracks[i] && pfTracks[i].item && pfTracks[i].item.data, "Spotify", "");
+      if (item && !seen[item.spotifyId]) {
+        seen[item.spotifyId] = true;
+        out.push(item);
+      }
     }
+
+    // 2) Spotify Web API `/v1/search?type=track` (exact Spotify results + `external_ids.isrc`)
+    if (!out.length) {
+      var apiData = await spotifyWebAPIGet("/search", {
+        q: q,
+        type: "track",
+        limit: limit,
+        offset: offset,
+        market: "VN"
+      });
+      var apiItems = (apiData && apiData.tracks && Array.isArray(apiData.tracks.items)) ? apiData.tracks.items : [];
+      for (var j = 0; j < apiItems.length; j++) {
+        var mapped = mapWebAPITrack(apiItems[j], "Spotify", "");
+        if (mapped && !seen[mapped.spotifyId]) {
+          seen[mapped.spotifyId] = true;
+          out.push(mapped);
+        }
+      }
+    }
+
     return { isEnd: out.length < limit, data: out };
   },
 
   getMediaSource: async function (musicItem) {
     if (!musicItem) return null;
+    var tid = extractSpotifyId(musicItem.spotifyId || musicItem.id || "");
+    var isrc = cleanText(musicItem.isrc || "");
     var title = cleanText(musicItem.title || "");
     var artist = cleanText(musicItem.artist || "");
-    var dur = Number(musicItem.duration || 0);
-    if (dur <= 15) {
-      dur = await resolveITunesDuration(title, artist);
+    var duration = Number(musicItem.duration || 0);
+
+    if ((!isrc || duration <= 15) && tid) {
+      var tr = await spotifyWebAPIGet("/tracks/" + encodeURIComponent(tid), { market: "VN" });
+      if (tr) {
+        if (!isrc && tr.external_ids && tr.external_ids.isrc) isrc = cleanText(tr.external_ids.isrc);
+        if (duration <= 15 && tr.duration_ms) duration = Math.round(Number(tr.duration_ms) / 1000);
+      }
     }
 
-    var sc = await resolveViaSoundCloudFull(title, artist, dur);
-    if (sc) return sc;
-
-    return null;
+    // Return clean metadata payload (zero 30s previews) so Swift's SpotifyISRCBridgeResolver
+    // resolves the verified full-length studio audio stream transparently.
+    return {
+      isrc: isrc,
+      title: title,
+      artist: artist,
+      duration: duration,
+      spotifyId: tid
+    };
   },
 
   getLyric: async function (musicItem) {
-    if (!musicItem) return null;
+    if (!musicItem || !isSignedIn()) return null;
+    var tid = extractSpotifyId(musicItem.spotifyId || musicItem.id || "");
+    if (!tid) return null;
     try {
-      var lr = await axios.get("https://api.lrc.cx/jsonapi", {
-        params: { title: cleanText(musicItem.title || ""), artist: cleanText(musicItem.artist || ""), duration: Number(musicItem.duration || 0) || undefined },
-        headers: { "User-Agent": UA },
-        timeout: 6000
+      var res = await axios.get(SPCLIENT_LYRICS + encodeURIComponent(tid), {
+        params: { format: "json", vocalRemoval: "false", market: "from_token" },
+        headers: spHeaders(),
+        timeout: 5500
       });
-      var ld = lr.data;
-      if (Array.isArray(ld) && ld[0] && (ld[0].lrc_ttml || ld[0].lrc)) return { rawLrc: String(ld[0].lrc_ttml || ld[0].lrc) };
-      if (typeof ld === "string" && ld.trim().length > 15) return { rawLrc: ld.trim() };
-      if (ld && typeof ld === "object") {
-        var lrc = ld.lrc_ttml || ld.ttml || ld.richSyncedLyrics || ld.yrc || ld.krc || ld.qrc || ld.elrc || ld.syncedLyrics || ld.lrc || ld.plainLyrics || "";
-        if (lrc) return { rawLrc: String(lrc) };
+      var d = res.data;
+      if (typeof d === "string") {
+        try { d = JSON.parse(d); } catch (e) { return null; }
       }
+      var lyr = d && d.lyrics;
+      var lines = (lyr && Array.isArray(lyr.lines)) ? lyr.lines : [];
+      var syncType = String((lyr && lyr.syncType) || "").toUpperCase();
+      if (!lines.length || (syncType !== "SYLLABLE_SYNCED" && syncType !== "LINE_SYNCED")) return null;
+
+      var out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var words = cleanText(ln && ln.words);
+        if (!words) continue;
+        var startMs = Number((ln && ln.startTimeMs) || 0);
+        var lineTag = "[" + formatLrcTimestamp(startMs) + "]";
+        if (syncType === "SYLLABLE_SYNCED" && Array.isArray(ln.syllables) && ln.syllables.length) {
+          var chars = Array.from(words);
+          var cursor = 0;
+          var rendered = lineTag;
+          var segs = 0;
+          for (var j = 0; j < ln.syllables.length; j++) {
+            var syl = ln.syllables[j];
+            var n = Number((syl && syl.numChars) || 0);
+            if (n > 0 && cursor < chars.length) {
+              var end = Math.min(chars.length, cursor + n);
+              rendered += "<" + formatLrcTimestamp((syl && syl.startTimeMs) || startMs) + ">" + chars.slice(cursor, end).join("");
+              cursor = end;
+              segs++;
+            }
+          }
+          if (cursor < chars.length) rendered += chars.slice(cursor).join("");
+          out.push(segs >= 2 ? rendered : (lineTag + words));
+        } else {
+          out.push(lineTag + words);
+        }
+      }
+      if (out.length >= 2) return { rawLrc: out.join("\n") };
     } catch (e) {}
     return null;
   }

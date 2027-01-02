@@ -4,8 +4,28 @@
   "name": "Meine Nhạc (100% Nguồn Phát Thật Trực Tiếp)",
   "description": "Mọi nguồn đều ghi đúng tên nền tảng phát audio thật — bỏ hoàn toàn nguồn BXH giả và nguồn phát chéo.",
   "rawBaseURL": "https://cdn.jsdelivr.net/gh/MayMayne/Meine-Catalog@main/sources/meine/music",
-  "verifiedAt": "2027-01-01",
+  "verifiedAt": "2027-01-02",
   "plugins": [
+    {
+      "key": "mf_spotify",
+      "name": "Spotify",
+      "engine": "musicfree",
+      "role": "audio",
+      "tab": "recommended",
+      "recommended": true,
+      "supportsAuth": true,
+      "origin": "Direct · Spotify",
+      "version": "2.0.0",
+      "file": "mf_spotify.js",
+      "badges": [
+        "Pathfinder",
+        "For You",
+        "ISRC Full Track",
+        "Color Lyrics"
+      ],
+      "description": "Tìm kiếm, BXH, Made For You & Lời gốc trực tiếp từ Spotify (cầu nối âm thanh trọn bài chuẩn ISRC)",
+      "homepage": "https://open.spotify.com"
+    },
     {
       "key": "youtube_music_vn",
       "name": "YouTube Music",
@@ -13,15 +33,17 @@
       "role": "audio",
       "tab": "recommended",
       "recommended": true,
+      "supportsAuth": true,
       "origin": "Direct · YouTube Music",
-      "version": "1.0.5",
+      "version": "1.1.0",
       "file": "mf_youtube_music.js",
       "badges": [
         "Direct Audio",
         "YouTube Music",
+        "For You",
         "Full Track"
       ],
-      "description": "Tìm và phát thẳng luồng audio trực tiếp từ YouTube Music (đúng videoId gốc, không tráo nguồn).",
+      "description": "Tìm và phát thẳng luồng audio trực tiếp từ YouTube Music (đúng videoId gốc, hỗ trợ đăng nhập Đề xuất cho bạn).",
       "homepage": "https://music.youtube.com"
     },
     {
@@ -31,15 +53,17 @@
       "role": "audio",
       "tab": "recommended",
       "recommended": true,
+      "supportsAuth": true,
       "origin": "Direct · SoundCloud",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "file": "mf_soundcloud_full.js",
       "badges": [
         "Direct HLS",
         "SoundCloud",
+        "For You",
         "Full Track"
       ],
-      "description": "Phát thẳng luồng audio đầy đủ từ SoundCloud (lọc bỏ bản Go+ preview 30s).",
+      "description": "Phát thẳng luồng audio đầy đủ từ SoundCloud (lọc bỏ bản Go+ preview 30s, hỗ trợ đăng nhập For You).",
       "homepage": "https://soundcloud.com"
     },
     {
@@ -84,15 +108,17 @@
       "role": "audio",
       "tab": "lossless",
       "recommended": true,
+      "supportsAuth": true,
       "origin": "Direct · Bilibili",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "file": "mf_bilibili_music.js",
       "badges": [
         "Direct M4A",
         "Bilibili",
+        "For You",
         "Anime / C-Pop / Cover"
       ],
-      "description": "Phát thẳng luồng DASH M4A từ Bilibili — mạnh cho Anime OST, J-Pop, C-Pop, K-Pop & cover V-Pop.",
+      "description": "Phát thẳng luồng DASH M4A từ Bilibili — mạnh cho Anime OST, J-Pop, C-Pop, K-Pop & cover V-Pop (hỗ trợ đăng nhập For You).",
       "homepage": "https://www.bilibili.com/audio/home"
     },
     {
